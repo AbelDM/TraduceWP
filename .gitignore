@@ -1,0 +1,24 @@
+# Dependencies
+/vendor/
+/node_modules/
+
+# Build artifacts (optional: track build/ only in release branches)
+/build/*.map
+
+# Environment & secrets
+.env
+.env.*
+*.key
+*.pem
+
+# IDE & OS
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Logs & Cache
+*.log
+.phpunit.result.cache
+.phpcs-cache

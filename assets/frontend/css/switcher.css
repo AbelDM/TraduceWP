@@ -1,0 +1,134 @@
+/* TraduceWP Switcher & Banner — Ultra-lightweight styles */
+.twp-switcher {
+	position: relative;
+	display: inline-block;
+	font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+	font-size: 14px;
+	line-height: 1.4;
+}
+
+.twp-switcher--floating {
+	position: fixed;
+	right: 20px;
+	bottom: 20px;
+	z-index: 99990;
+}
+
+.twp-switcher__trigger {
+	display: inline-flex;
+	align-items: center;
+	gap: 8px;
+	padding: 8px 12px;
+	background: #fff;
+	color: #111827;
+	border: 1px solid #d1d5db;
+	border-radius: 8px;
+	cursor: pointer;
+	box-shadow: 0 1px 2px rgba(0, 0, 0, 0.06);
+	transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.twp-switcher__trigger:hover,
+.twp-switcher__trigger:focus-visible {
+	border-color: #2563eb;
+	outline: none;
+	box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.15);
+}
+
+.twp-switcher__menu {
+	position: absolute;
+	top: calc(100% + 6px);
+	right: 0;
+	min-width: 150px;
+	margin: 0;
+	padding: 6px;
+	list-style: none;
+	background: #fff;
+	border: 1px solid #e5e7eb;
+	border-radius: 10px;
+	box-shadow: 0 10px 25px rgba(0, 0, 0, 0.12);
+	z-index: 99995;
+}
+
+.twp-switcher--floating .twp-switcher__menu {
+	top: auto;
+	bottom: calc(100% + 6px);
+}
+
+.twp-switcher__menu a,
+.twp-switcher__list a {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	padding: 7px 10px;
+	color: #1f2937;
+	text-decoration: none;
+	border-radius: 6px;
+}
+
+.twp-switcher__menu a:hover,
+.twp-switcher__menu a.is-active {
+	background: #eff6ff;
+	color: #1d4ed8;
+}
+
+.twp-switcher__list {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 8px;
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
+
+.twp-switcher__item.is-active a {
+	font-weight: 600;
+	background: #eff6ff;
+	color: #1d4ed8;
+}
+
+.twp-flag {
+	flex-shrink: 0;
+	border-radius: 2px;
+	box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.08);
+}
+
+/* Banner de sugerencia no intrusivo */
+.twp-banner {
+	position: fixed;
+	left: 50%;
+	bottom: 20px;
+	transform: translateX(-50%);
+	z-index: 99998;
+	background: #111827;
+	color: #f9fafb;
+	border-radius: 10px;
+	padding: 10px 16px;
+	box-shadow: 0 12px 30px rgba(0, 0, 0, 0.25);
+	font-family: system-ui, -apple-system, sans-serif;
+	font-size: 14px;
+}
+
+.twp-banner__content {
+	display: flex;
+	align-items: center;
+	gap: 12px;
+}
+
+.twp-banner__cta {
+	background: #2563eb;
+	color: #fff;
+	text-decoration: none;
+	padding: 5px 12px;
+	border-radius: 6px;
+	font-weight: 600;
+}
+
+.twp-banner__close {
+	background: transparent;
+	border: none;
+	color: #9ca3af;
+	font-size: 20px;
+	line-height: 1;
+	cursor: pointer;
+}

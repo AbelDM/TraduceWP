@@ -1,0 +1,17 @@
+{
+    "name": "TraduceWP",
+    "slug": "traducewp",
+    "version": "1.0.0",
+    "author": "<a href=\"https://github.com/AbelDM\">AbelDM</a>",
+    "homepage": "https://github.com/AbelDM/TraduceWP",
+    "download_url": "https://github.com/AbelDM/TraduceWP/releases/download/v1.0.0/traducewp.zip",
+    "requires": "6.5",
+    "tested": "6.7",
+    "requires_php": "8.2",
+    "last_updated": "2026-12-19 17:00:00",
+    "sections": {
+        "description": "Plugin profesional de WordPress para traducción neuronal y contextual con LLMs (DeepL Pro, Google Cloud v3, OpenAI, Anthropic Claude y Google Gemini), caché inteligente de 3 niveles, SEO internacional nativo y editor visual en tiempo real.",
+        "installation": "1. Sube el archivo traducewp.zip desde Plugins > Añadir nuevo > Subir plugin.\n2. Activa TraduceWP.\n3. Configura tus idiomas y claves API encriptadas en TraduceWP > Ajustes.",
+        "changelog": "<h4>1.0.0</h4><ul><li>Lanzamiento inicial con arquitectura PSR-4 para PHP 8.2+ y WordPress 6.5+.</li><li>Esquema de base de datos optimizado con 5 tablas (caché Nivel 2, slugs, glosario, medios y caché HTML Nivel 3).</li><li>Integración nativa de actualizaciones automáticas vía wp-plugins-updates.</li></ul>"
+    }
+}

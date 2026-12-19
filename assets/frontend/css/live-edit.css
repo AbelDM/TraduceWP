@@ -1,0 +1,112 @@
+/* TraduceWP Live Edit — Overlay & Modal */
+twp-edit.twp-editable {
+	outline: 1px dashed rgba(37, 99, 235, 0.65);
+	outline-offset: 2px;
+	border-radius: 3px;
+	cursor: pointer;
+	transition: background-color 0.15s ease, outline-color 0.15s ease;
+}
+
+twp-edit.twp-editable:hover {
+	background-color: rgba(37, 99, 235, 0.12);
+	outline: 2px solid #2563eb;
+}
+
+twp-edit.twp-editable.is-saved {
+	outline-color: #16a34a;
+}
+
+.twp-le-backdrop {
+	position: fixed;
+	inset: 0;
+	background: rgba(15, 23, 42, 0.55);
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	z-index: 999999;
+	font-family: system-ui, -apple-system, sans-serif;
+}
+
+.twp-le-backdrop[hidden] {
+	display: none;
+}
+
+.twp-le-modal {
+	width: min(560px, 92vw);
+	background: #fff;
+	color: #111827;
+	border-radius: 12px;
+	padding: 20px 24px;
+	box-shadow: 0 20px 45px rgba(0, 0, 0, 0.25);
+}
+
+.twp-le-title {
+	margin: 0 0 14px;
+	font-size: 18px;
+}
+
+.twp-le-label {
+	display: block;
+	font-size: 13px;
+	font-weight: 600;
+	margin: 10px 0 4px;
+	color: #374151;
+}
+
+.twp-le-input {
+	width: 100%;
+	box-sizing: border-box;
+	padding: 10px;
+	border: 1px solid #d1d5db;
+	border-radius: 8px;
+	font-family: inherit;
+	font-size: 14px;
+	resize: vertical;
+}
+
+.twp-le-orig {
+	background: #f3f4f6;
+	color: #4b5563;
+}
+
+.twp-le-check {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	margin: 12px 0;
+	font-size: 13px;
+}
+
+.twp-le-status {
+	min-height: 20px;
+	font-size: 13px;
+	color: #1d4ed8;
+	margin-bottom: 10px;
+}
+
+.twp-le-actions {
+	display: flex;
+	justify-content: flex-end;
+	gap: 10px;
+}
+
+.twp-le-btn {
+	padding: 8px 16px;
+	border-radius: 8px;
+	border: 1px solid #d1d5db;
+	background: #fff;
+	color: #111827;
+	font-weight: 600;
+	cursor: pointer;
+}
+
+.twp-le-btn--primary {
+	background: #2563eb;
+	border-color: #2563eb;
+	color: #fff;
+}
+
+.twp-le-btn:disabled {
+	opacity: 0.6;
+	cursor: wait;
+}

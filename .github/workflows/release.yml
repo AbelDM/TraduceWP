@@ -1,0 +1,47 @@
+name: Build and Release TraduceWP
+
+on:
+  push:
+    tags:
+      - 'v*'
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup PHP 8.2
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.2'
+          tools: composer
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Install production PHP dependencies
+        run: composer install --no-dev --optimize-autoloader --no-interaction
+
+      - name: Build admin React assets
+        run: |
+          npm install
+          npm run build
+
+      - name: Package traducewp.zip
+        run: |
+          mkdir -p /tmp/traducewp
+          rsync -av --exclude='.git' --exclude='.github' --exclude='node_modules' --exclude='tests' --exclude='updates' ./ /tmp/traducewp/
+          cd /tmp && zip -r "${{ github.workspace }}/traducewp.zip" traducewp
+
+      - name: Create GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          files: traducewp.zip
+          generate_release_notes: true

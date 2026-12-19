@@ -1,0 +1,88 @@
+.twp-admin-wrap {
+	max-width: 1120px;
+	margin-top: 16px;
+}
+
+.twp-admin-header {
+	background: #fff;
+	border: 1px solid #dcdcde;
+	border-radius: 10px;
+	padding: 20px 24px;
+	margin-bottom: 18px;
+}
+
+.twp-admin-header h1 {
+	margin: 0 0 6px;
+	font-size: 24px;
+	display: flex;
+	align-items: center;
+	gap: 10px;
+}
+
+.twp-badge {
+	background: #eff6ff;
+	color: #1d4ed8;
+	font-size: 12px;
+	padding: 3px 8px;
+	border-radius: 999px;
+	font-weight: 600;
+}
+
+.twp-card {
+	margin-top: 16px;
+	border-radius: 10px;
+}
+
+.twp-grid-two {
+	display: grid;
+	grid-template-columns: repeat(auto-fit, minmax(380px, 1fr));
+	gap: 16px;
+}
+
+.twp-checkbox-grid {
+	display: grid;
+	grid-template-columns: repeat(auto-fill, minmax(170px, 1fr));
+	gap: 6px;
+	margin-bottom: 16px;
+}
+
+.twp-section-label {
+	font-weight: 600;
+	margin: 12px 0 8px;
+}
+
+.twp-stats-grid {
+	display: grid;
+	grid-template-columns: repeat(2, 1fr);
+	gap: 12px;
+	margin-bottom: 18px;
+}
+
+.twp-stat-box {
+	background: #f8fafc;
+	border: 1px solid #e2e8f0;
+	border-radius: 8px;
+	padding: 16px;
+	text-align: center;
+}
+
+.twp-stat-value {
+	display: block;
+	font-size: 28px;
+	font-weight: 700;
+	color: #1d4ed8;
+}
+
+.twp-stat-label {
+	font-size: 12px;
+	color: #475569;
+}
+
+.twp-table {
+	margin-top: 18px;
+}
+
+.twp-admin-loading {
+	padding: 40px;
+	text-align: center;
+}

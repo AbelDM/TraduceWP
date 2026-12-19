@@ -1,0 +1,15 @@
+{
+  "name": "traducewp",
+  "version": "1.0.0",
+  "description": "Panel de administración React/WordPress Components para TraduceWP",
+  "license": "GPL-2.0-or-later",
+  "scripts": {
+    "build": "wp-scripts build assets/admin/index.js --output-path=build",
+    "start": "wp-scripts start assets/admin/index.js --output-path=build",
+    "lint:js": "wp-scripts lint-js assets/admin/",
+    "lint:css": "wp-scripts lint-style assets/admin/"
+  },
+  "devDependencies": {
+    "@wordpress/scripts": "^30.0.0"
+  }
+}
