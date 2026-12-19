@@ -32,7 +32,7 @@ define( 'TWP_PLUGIN_URL', plugin_dir_url( __FILE__ ) );
 define( 'TWP_PLUGIN_BASENAME', plugin_basename( __FILE__ ) );
 define( 'TWP_MIN_PHP_VERSION', '8.2' );
 define( 'TWP_MIN_WP_VERSION', '6.5' );
-define( 'TWP_UPDATE_MANIFEST_URL', 'https://raw.githubusercontent.com/AbelDM/wp-plugins-updates/main/plugins/traducewp.json' );
+define( 'TWP_UPDATE_MANIFEST_URL', 'https://raw.githubusercontent.com/AbelDM/wp-plugins-updates/main/traducewp/info.json' );
 
 /**
  * Verificación temprana de requisitos mínimos antes de cargar clases PHP 8.2+.
