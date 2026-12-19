@@ -1,6 +1,6 @@
 /**
  * TraduceWP Admin Panel (Zero-build runtime using WordPress core wp.element, wp.components & wp.apiFetch).
- * Se usa automáticamente si aún no se ha ejecutado `npm run build`.
+ * 100% Open Source, sin API Keys de pago, sin URLs /en/, con personalizador completo del botón.
  */
 (() => {
 	'use strict';
@@ -15,6 +15,7 @@
 		CheckboxControl,
 		ToggleControl,
 		TextControl,
+		RangeControl,
 		Button,
 		Notice,
 		Spinner,
@@ -26,36 +27,51 @@
 		apiFetch.use(apiFetch.createNonceMiddleware(adminData.nonce));
 	}
 
-	const PROVIDERS = [
-		{ id: 'libretranslate', label: 'LibreTranslate API Key (opcional)' },
-		{ id: 'deepl', label: 'DeepL Pro / Free API Key' },
-		{ id: 'google', label: 'Google Cloud Translation API Key / Token' },
-		{ id: 'google_project_id', label: 'Google Cloud Project ID (v3)' },
-		{ id: 'openai', label: 'OpenAI API Key' },
-		{ id: 'anthropic', label: 'Anthropic API Key' },
-		{ id: 'gemini', label: 'Google Gemini API Key' },
+	const FONT_OPTIONS = [
+		{ label: 'Heredar del tema (inherit)', value: 'inherit' },
+		{ label: 'System UI', value: 'system-ui' },
+		{ label: 'Inter', value: 'Inter' },
+		{ label: 'Roboto', value: 'Roboto' },
+		{ label: 'Open Sans', value: 'Open Sans' },
+		{ label: 'Poppins', value: 'Poppins' },
+		{ label: 'Montserrat', value: 'Montserrat' },
+		{ label: 'Georgia (Serif)', value: 'Georgia' },
+		{ label: 'Monospace', value: 'monospace' },
+	];
+
+	const WEIGHT_OPTIONS = [
+		{ label: 'Ligero (300)', value: '300' },
+		{ label: 'Normal (400)', value: '400' },
+		{ label: 'Medio (500)', value: '500' },
+		{ label: 'Semi-negrita (600)', value: '600' },
+		{ label: 'Negrita (700)', value: '700' },
+		{ label: 'Extra negrita (800)', value: '800' },
+	];
+
+	const TRANSFORM_OPTIONS = [
+		{ label: 'Normal', value: 'none' },
+		{ label: 'MAYÚSCULAS', value: 'uppercase' },
+		{ label: 'Capitalizado', value: 'capitalize' },
+		{ label: 'minúsculas', value: 'lowercase' },
 	];
 
 	function AdminApp() {
 		const [settings, setSettings] = useState(adminData.settings || null);
-		const [credentials, setCredentials] = useState({});
-		const [keyInputs, setKeyInputs] = useState({});
 		const [glossary, setGlossary] = useState([]);
 		const [newRule, setNewRule] = useState({ source_term: '', target_term: '', rule_type: 'do_not_translate', target_lang: '*' });
 		const [stats, setStats] = useState({ total: 0, locked: 0 });
 		const [notice, setNotice] = useState(null);
 		const [loading, setLoading] = useState(true);
+		const [hovered, setHovered] = useState(false);
 
 		useEffect(() => {
 			Promise.all([
 				apiFetch({ path: '/traducewp/v1/settings' }),
-				apiFetch({ path: '/traducewp/v1/credentials' }),
 				apiFetch({ path: '/traducewp/v1/glossary' }),
 				apiFetch({ path: '/traducewp/v1/cache/stats' }),
 			])
-				.then(([sRes, cRes, gRes, stRes]) => {
+				.then(([sRes, gRes, stRes]) => {
 					setSettings(sRes.settings);
-					setCredentials(cRes.credentials || {});
 					setGlossary(gRes.items || []);
 					setStats(stRes.stats || { total: 0, locked: 0 });
 				})
@@ -71,17 +87,7 @@
 			apiFetch({ path: '/traducewp/v1/settings', method: 'POST', data: partial })
 				.then((res) => {
 					setSettings(res.settings);
-					setNotice({ status: 'success', message: 'Configuración guardada.' });
-				})
-				.catch((e) => setNotice({ status: 'error', message: e.message }));
-		};
-
-		const saveKeys = () => {
-			apiFetch({ path: '/traducewp/v1/credentials', method: 'POST', data: keyInputs })
-				.then((res) => {
-					setCredentials(res.credentials || {});
-					setKeyInputs({});
-					setNotice({ status: 'success', message: 'Claves cifradas y guardadas.' });
+					setNotice({ status: 'success', message: 'Configuración guardada correctamente.' });
 				})
 				.catch((e) => setNotice({ status: 'error', message: e.message }));
 		};
@@ -105,11 +111,13 @@
 
 		const flushCache = () => {
 			apiFetch({ path: '/traducewp/v1/cache/flush', method: 'POST', data: {} })
-				.then(() => setNotice({ status: 'success', message: 'Caché HTML purgada.' }))
+				.then(() => setNotice({ status: 'success', message: 'Caché purgada correctamente.' }))
 				.catch((e) => setNotice({ status: 'error', message: e.message }));
 		};
 
 		const langEntries = Object.entries(adminData.languages || { es: 'Español', en: 'English', fr: 'Français' });
+		const btn = settings.button_style || {};
+		const setBtnField = (key, val) => setSettings({ ...settings, button_style: { ...btn, [key]: val } });
 
 		return el(
 			'div',
@@ -117,8 +125,17 @@
 			el(
 				'header',
 				{ className: 'twp-admin-header' },
-				el('h1', null, 'TraduceWP ', el('span', { className: 'twp-badge' }, `v${adminData.version || '1.0.0'}`)),
-				el('p', null, 'Traducción neuronal y LLM contextual · Caché de 3 niveles · SEO Internacional')
+				el(
+					'div',
+					{ className: 'twp-admin-brand' },
+					adminData.iconUrl && el('img', { src: adminData.iconUrl, alt: 'TraduceWP', width: 44, height: 44, className: 'twp-admin-logo' }),
+					el(
+						'div',
+						null,
+						el('h1', null, 'TraduceWP ', el('span', { className: 'twp-badge' }, `v${adminData.version || '1.2.0'}`)),
+						el('p', null, 'Traducción instantánea Open Source · Sin recargar página · Shortcode [traducewp_switcher]')
+					)
+				)
 			),
 			notice && el(Notice, { status: notice.status, isDismissible: true, onRemove: () => setNotice(null) }, notice.message),
 			el(
@@ -127,10 +144,10 @@
 					className: 'twp-admin-tabs',
 					activeClass: 'is-active',
 					tabs: [
-						{ name: 'languages', title: 'Idiomas y SEO' },
-						{ name: 'engines', title: 'Motores y API Keys' },
-						{ name: 'glossary', title: 'Glosario' },
-						{ name: 'cache', title: 'Caché y Seguridad' },
+						{ name: 'languages', title: 'Idiomas y Banderas' },
+						{ name: 'button', title: 'Estilo del Botón' },
+						{ name: 'glossary', title: 'Glosario y Exclusiones' },
+						{ name: 'cache', title: 'Caché y Rendimiento' },
 					],
 				},
 				(tab) => {
@@ -140,25 +157,17 @@
 						return el(
 							Card,
 							{ className: 'twp-card' },
-							el(CardHeader, null, el('h2', null, 'Idiomas, Banderas por País y Modo de Traducción')),
+							el(CardHeader, null, el('h2', null, 'Idiomas y Banderas por País')),
 							el(
 								CardBody,
 								null,
 								el(SelectControl, {
-									label: 'Modo de traducción en el frontend',
-									value: settings.translation_mode || 'instant',
-									options: [
-										{ label: 'Instantáneo (sin recargar página ni slug /en/) — Recomendado', value: 'instant' },
-										{ label: 'URLs SEO multilingües (/en/, subdominios o dominios)', value: 'seo_url' },
-									],
-									onChange: (translation_mode) => setSettings({ ...settings, translation_mode }),
-								}),
-								el(SelectControl, {
-									label: 'Idioma origen',
+									label: 'Idioma origen del sitio',
 									value: settings.source_lang,
 									options: langEntries.map(([code, name]) => ({ label: `${name} (${code})`, value: code })),
 									onChange: (source_lang) => setSettings({ ...settings, source_lang }),
 								}),
+								el('p', { className: 'twp-section-label' }, 'Idiomas disponibles en el selector'),
 								el(
 									'div',
 									{ className: 'twp-checkbox-grid' },
@@ -198,92 +207,130 @@
 											})
 										)
 								),
-								(settings.translation_mode === 'seo_url') &&
-									el(SelectControl, {
-										label: 'Estructura URL SEO',
-										value: settings.url_structure,
-										options: [
-											{ label: 'Subdirectorios (/en/)', value: 'subdirectory' },
-											{ label: 'Subdominios (en.dominio.com)', value: 'subdomain' },
-											{ label: 'Dominios independientes', value: 'domain' },
-										],
-										onChange: (url_structure) => setSettings({ ...settings, url_structure }),
-									}),
-								el(ToggleControl, {
-									label: 'Traducir slugs y metadatos SEO',
-									checked: Boolean(settings.translate_slugs),
-									onChange: (translate_slugs) => setSettings({ ...settings, translate_slugs }),
+								el(SelectControl, {
+									label: 'Detección de idioma del navegador',
+									value: settings.browser_detect_mode || 'banner',
+									options: [
+										{ label: 'Banner de sugerencia no intrusivo', value: 'banner' },
+										{ label: 'Desactivado', value: 'off' },
+									],
+									onChange: (browser_detect_mode) =>
+										setSettings({ ...settings, browser_detect: browser_detect_mode !== 'off', browser_detect_mode }),
+								}),
+								el(TextControl, {
+									label: 'Instancia propia de LibreTranslate (opcional, Open Source)',
+									placeholder: 'Déjalo vacío para usar el motor automático rápido gratuito',
+									value: settings.libretranslate_url || '',
+									onChange: (libretranslate_url) => setSettings({ ...settings, libretranslate_url }),
 								}),
 								el(Button, { variant: 'primary', onClick: () => saveSettings(settings) }, 'Guardar idiomas y banderas')
 							)
 						);
 					}
 
-					if (tab.name === 'engines') {
+					if (tab.name === 'button') {
+						const previewText = (btn.custom_label || '').trim()
+							? btn.custom_label.replace(/\{lang\}/gi, 'Español').replace(/\{code\}/gi, 'ES')
+							: 'Español';
+						const previewStyle = {
+							display: 'inline-flex',
+							alignItems: 'center',
+							gap: '8px',
+							backgroundColor: hovered ? btn.bg_hover_color : btn.bg_color,
+							color: btn.text_color,
+							border: `1px solid ${btn.border_color}`,
+							borderRadius: `${btn.border_radius ?? 8}px`,
+							padding: `${btn.padding_y ?? 8}px ${btn.padding_x ?? 14}px`,
+							fontFamily: btn.font_family || 'inherit',
+							fontSize: `${btn.font_size ?? 14}px`,
+							fontWeight: btn.font_weight || '500',
+							textTransform: btn.text_transform || 'none',
+							cursor: 'pointer',
+						};
+
 						return el(
-							'div',
-							{ className: 'twp-grid-two' },
+							Card,
+							{ className: 'twp-card' },
+							el(CardHeader, null, el('h2', null, 'Personalización del Botón de Idiomas')),
 							el(
-								Card,
-								{ className: 'twp-card' },
-								el(CardHeader, null, el('h2', null, 'Motor y Tono de Voz')),
+								CardBody,
+								null,
 								el(
-									CardBody,
-									null,
-									el(SelectControl, {
-										label: 'Motor predeterminado',
-										value: settings.default_engine || 'opensource',
-										options: [
-											{ label: 'Open Source Automático (LibreTranslate / MyMemory — Sin API Key)', value: 'opensource' },
-											{ label: 'DeepL Pro', value: 'deepl' },
-											{ label: 'Google Cloud Translation', value: 'google' },
-											{ label: 'OpenAI (GPT)', value: 'openai' },
-											{ label: 'Anthropic (Claude)', value: 'anthropic' },
-											{ label: 'Google Gemini', value: 'gemini' },
-										],
-										onChange: (default_engine) => setSettings({ ...settings, default_engine }),
-									}),
-									(settings.default_engine === 'opensource' || !settings.default_engine) &&
+									'div',
+									{ className: 'twp-preview-box' },
+									el('span', { className: 'twp-preview-label' }, 'Vista previa en vivo:'),
+									el(
+										'button',
+										{
+											type: 'button',
+											style: previewStyle,
+											onMouseEnter: () => setHovered(true),
+											onMouseLeave: () => setHovered(false),
+										},
+										btn.show_flags !== false &&
+											el('span', {
+												style: {
+													display: 'inline-block',
+													width: `${btn.flag_size ?? 20}px`,
+													height: `${Math.round((btn.flag_size ?? 20) * 0.7)}px`,
+													background: 'linear-gradient(90deg, #D91023 33%, #FFF 33%, #FFF 66%, #D91023 66%)',
+													borderRadius: '2px',
+													boxShadow: '0 0 0 1px rgba(0,0,0,0.12)',
+												},
+											}),
+										btn.show_names !== false && el('span', null, previewText),
+										el('span', { style: { color: btn.icon_color || '#4b5563' } }, '▾')
+									)
+								),
+								el(
+									'div',
+									{ className: 'twp-grid-two' },
+									el(
+										'div',
+										null,
+										el('h3', null, 'Colores y Tamaño'),
+										el(
+											'div',
+											{ className: 'twp-color-grid' },
+											[
+												['bg_color', 'Fondo'],
+												['bg_hover_color', 'Fondo hover'],
+												['text_color', 'Texto'],
+												['icon_color', 'Ícono'],
+												['border_color', 'Borde'],
+											].map(([k, lbl]) =>
+												el(
+													'label',
+													{ key: k, className: 'twp-color-field' },
+													el('span', null, lbl),
+													el('input', { type: 'color', value: btn[k] || '#ffffff', onChange: (e) => setBtnField(k, e.target.value) })
+												)
+											)
+										),
+										el(RangeControl, { label: 'Relleno vertical (px)', value: Number(btn.padding_y ?? 8), min: 2, max: 24, onChange: (v) => setBtnField('padding_y', v) }),
+										el(RangeControl, { label: 'Relleno horizontal (px)', value: Number(btn.padding_x ?? 14), min: 6, max: 36, onChange: (v) => setBtnField('padding_x', v) }),
+										el(RangeControl, { label: 'Borde redondeado (px)', value: Number(btn.border_radius ?? 8), min: 0, max: 32, onChange: (v) => setBtnField('border_radius', v) }),
+										el(RangeControl, { label: 'Tamaño de bandera (px)', value: Number(btn.flag_size ?? 20), min: 12, max: 36, onChange: (v) => setBtnField('flag_size', v) })
+									),
+									el(
+										'div',
+										null,
+										el('h3', null, 'Tipografía y Texto'),
 										el(TextControl, {
-											label: 'URL de instancia propia de LibreTranslate (opcional)',
-											placeholder: 'https://translate.terraprint.co/translate',
-											value: settings.libretranslate_url || '',
-											onChange: (libretranslate_url) => setSettings({ ...settings, libretranslate_url }),
+											label: 'Texto personalizado del botón (opcional)',
+											help: 'Vacío = idioma activo. Admite {lang} o {code}.',
+											value: btn.custom_label || '',
+											onChange: (v) => setBtnField('custom_label', v),
 										}),
-									el(SelectControl, {
-										label: 'Tono de voz',
-										value: settings.tone,
-										options: [
-											{ label: 'Neutro', value: 'neutral' },
-											{ label: 'Formal', value: 'formal' },
-											{ label: 'Informal', value: 'informal' },
-											{ label: 'Técnico', value: 'technical' },
-											{ label: 'Comercial', value: 'commercial' },
-										],
-										onChange: (tone) => setSettings({ ...settings, tone }),
-									}),
-									el(Button, { variant: 'primary', onClick: () => saveSettings(settings) }, 'Guardar motor')
-								)
-							),
-							el(
-								Card,
-								{ className: 'twp-card' },
-								el(CardHeader, null, el('h2', null, 'API Keys Cifradas')),
-								el(
-									CardBody,
-									null,
-									PROVIDERS.map(({ id, label }) => {
-										const st = credentials[id] || { configured: false, masked: '' };
-										return el(TextControl, {
-											key: id,
-											type: 'password',
-											label: `${label} ${st.configured ? `(${st.masked})` : '(Sin configurar)'}`,
-											value: keyInputs[id] || '',
-											onChange: (val) => setKeyInputs({ ...keyInputs, [id]: val }),
-										});
-									}),
-									el(Button, { variant: 'primary', onClick: saveKeys }, 'Cifrar y guardar claves')
-								)
+										el(SelectControl, { label: 'Fuente', value: btn.font_family || 'inherit', options: FONT_OPTIONS, onChange: (v) => setBtnField('font_family', v) }),
+										el(RangeControl, { label: 'Tamaño de fuente (px)', value: Number(btn.font_size ?? 14), min: 10, max: 26, onChange: (v) => setBtnField('font_size', v) }),
+										el(SelectControl, { label: 'Grosor de fuente', value: String(btn.font_weight || '500'), options: WEIGHT_OPTIONS, onChange: (v) => setBtnField('font_weight', v) }),
+										el(SelectControl, { label: 'Transformación de texto', value: btn.text_transform || 'none', options: TRANSFORM_OPTIONS, onChange: (v) => setBtnField('text_transform', v) }),
+										el(ToggleControl, { label: 'Mostrar bandera', checked: btn.show_flags !== false, onChange: (v) => setBtnField('show_flags', v) }),
+										el(ToggleControl, { label: 'Mostrar texto', checked: btn.show_names !== false, onChange: (v) => setBtnField('show_names', v) })
+									)
+								),
+								el(Button, { variant: 'primary', onClick: () => saveSettings({ button_style: btn }) }, 'Guardar estilo del botón')
 							)
 						);
 					}
@@ -342,7 +389,7 @@
 					return el(
 						Card,
 						{ className: 'twp-card' },
-						el(CardHeader, null, el('h2', null, 'Caché de 3 Niveles y Seguridad')),
+						el(CardHeader, null, el('h2', null, 'Caché y Rendimiento')),
 						el(
 							CardBody,
 							null,
@@ -350,9 +397,9 @@
 								'div',
 								{ className: 'twp-stats-grid' },
 								el('div', { className: 'twp-stat-box' }, el('span', { className: 'twp-stat-value' }, String(stats.total || 0)), el('span', { className: 'twp-stat-label' }, 'Cadenas en MySQL')),
-								el('div', { className: 'twp-stat-box' }, el('span', { className: 'twp-stat-value' }, String(stats.locked || 0)), el('span', { className: 'twp-stat-label' }, 'Bloqueadas (Live Edit)'))
+								el('div', { className: 'twp-stat-box' }, el('span', { className: 'twp-stat-value' }, String(stats.locked || 0)), el('span', { className: 'twp-stat-label' }, 'Bloqueadas'))
 							),
-							el(Button, { variant: 'secondary', isDestructive: true, onClick: flushCache }, 'Purgar caché HTML (Nivel 3)')
+							el(Button, { variant: 'secondary', isDestructive: true, onClick: flushCache }, 'Purgar caché')
 						)
 					);
 				}

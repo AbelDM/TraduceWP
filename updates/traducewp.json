@@ -1,17 +1,20 @@
 {
   "name": "TraduceWP",
   "slug": "traducewp",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "author": "<a href=\"https://github.com/AbelDM\">AbelDM</a>",
   "homepage": "https://github.com/AbelDM/TraduceWP",
-  "download_url": "https://raw.githubusercontent.com/AbelDM/wp-plugins-updates/main/traducewp/traducewp-1.1.0.zip",
+  "download_url": "https://raw.githubusercontent.com/AbelDM/wp-plugins-updates/main/traducewp/traducewp-1.2.0.zip",
   "requires": "6.5",
   "tested": "6.7",
   "requires_php": "8.2",
-  "last_updated": "2026-12-19 17:45:00",
+  "last_updated": "2026-12-19 18:20:00",
+  "icons": {
+    "svg": "https://raw.githubusercontent.com/AbelDM/TraduceWP/main/assets/images/plugin-icon.svg"
+  },
   "sections": {
-    "description": "<p>Plugin profesional de WordPress para traducción automática con motores Open Source (LibreTranslate / MyMemory) y LLMs/Neuronales (DeepL Pro, Google Cloud v3, OpenAI GPT, Anthropic Claude y Google Gemini), cambio de idioma instantáneo sin recarga ni slug, caché inteligente de 3 niveles, SEO internacional y editor visual en tiempo real.</p>",
-    "installation": "<ol><li>Sube <code>traducewp-1.1.0.zip</code> desde <strong>Plugins &gt; Añadir nuevo &gt; Subir plugin</strong>.</li><li>Activa <strong>TraduceWP</strong>.</li><li>Coloca el shortcode <code>[traducewp_switcher]</code> o el bloque Gutenberg y personaliza tus idiomas y banderas en <strong>TraduceWP</strong>.</li></ol>",
-    "changelog": "<h4>1.1.0</h4><ul><li><strong>Motor Open Source Automático por defecto:</strong> Traducción automática sin necesidad de API Key usando LibreTranslate (con soporte para instancia propia) y respaldo MyMemory / Lingva.</li><li><strong>Cambio instantáneo sin recargar ni slug (/en/):</strong> Al elegir un idioma en el conmutador, toda la página se traduce en vivo en el mismo lugar y recuerda el idioma sin recargar ni cambiar la URL.</li><li><strong>Menú desplegable Portal (z-index máximo):</strong> El listado de idiomas ahora se monta directamente en <code>document.body</code> con posicionamiento fijo y <code>z-index: 2147483647</code> para no quedar nunca detrás de otros botones, cabeceras o contenedores con <code>overflow: hidden</code>.</li><li><strong>Banderas configurables por país:</strong> Español usa la bandera de <strong>Perú</strong> por defecto (con opción a España, México, Argentina, Colombia y Chile); Inglés permite elegir entre <strong>USA</strong>, <strong>Gran Bretaña (UK)</strong>, Canadá y Australia; Portugués (Brasil/Portugal), Francés (Francia/Canadá) y Alemán (Alemania/Suiza/Austria).</li></ul><h4>1.0.0</h4><ul><li>Lanzamiento inicial con arquitectura PSR-4, caché de 3 niveles, SEO internacional, Live Edit y WooCommerce Bridge.</li></ul>"
+    "description": "<p>Plugin profesional de WordPress para traducción automática instantánea con recursos Open Source (sin API Keys de pago ni recarga de página), botón de idiomas 100% personalizable en colores, tamaño y tipografía, banderas configurables por país (Perú por defecto para Español) y caché inteligente de 3 niveles.</p>",
+    "installation": "<ol><li>Sube <code>traducewp-1.2.0.zip</code> desde <strong>Plugins &gt; Añadir nuevo &gt; Subir plugin</strong>.</li><li>Activa <strong>TraduceWP</strong>.</li><li>Coloca <code>[traducewp_switcher]</code> o el bloque Gutenberg y personaliza idiomas, banderas y estilo del botón en <strong>TraduceWP</strong>.</li></ol>",
+    "changelog": "<h4>1.2.0</h4><ul><li><strong>Velocidad ultra-rápida:</strong> Traducción en lotes compactos (~180ms), peticiones paralelas priorizando primero lo visible en pantalla y caché persistente en <code>localStorage</code> (0ms en visitas repetidas).</li><li><strong>Personalizador visual del botón:</strong> Nueva pestaña <em>Estilo del Botón</em> con vista previa en vivo para cambiar fondo, hover, color de texto, color de ícono, borde, tamaño/relleno, redondeo, tamaño de bandera, fuente, tamaño y grosor de letra, y texto personalizado.</li><li><strong>Enlace Buscar actualizaciones e ícono oficial:</strong> Acción directa <em>Buscar actualizaciones</em> en la lista de plugins de WordPress e ícono SVG propio en el menú, lista de actualizaciones y panel.</li><li><strong>Limpieza total:</strong> Eliminadas todas las API Keys, enlaces de IA de pago y opciones de URLs SEO multilingües (/en/).</li></ul><h4>1.1.0</h4><ul><li>Motor Open Source por defecto, menú desplegable Portal con z-index máximo y banderas por país (Perú por defecto para Español).</li></ul>"
   }
 }

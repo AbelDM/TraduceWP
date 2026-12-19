@@ -15,8 +15,6 @@ defined( 'ABSPATH' ) || exit;
 
 /**
  * Class Activator
- *
- * Ejecuta la instalación inicial del esquema, opciones por defecto y tareas cron.
  */
 final class Activator {
 
@@ -53,7 +51,7 @@ final class Activator {
 	}
 
 	/**
-	 * Inicializa tablas, configuración base, cron y marca el refresco de reglas rewrite.
+	 * Inicializa tablas, configuración base y cron.
 	 *
 	 * @return void
 	 */
@@ -61,9 +59,6 @@ final class Activator {
 		Schema::install();
 		self::seed_default_options();
 		self::schedule_cron_jobs();
-
-		// Marcar para que RewriteManager ejecute flush_rewrite_rules() tras registrar las reglas.
-		update_option( 'twp_flush_rewrite_rules', '1', false );
 	}
 
 	/**
@@ -75,42 +70,16 @@ final class Activator {
 		$default_locale = substr( (string) get_locale(), 0, 2 );
 		$source_lang    = preg_match( '/^[a-z]{2}$/', $default_locale ) ? $default_locale : 'es';
 
-		$defaults = array(
-			'source_lang'              => $source_lang,
-			'target_langs'             => array( 'en', 'fr', 'pt' ),
-			'translation_mode'         => 'instant',
-			'flag_variants'            => array(
-				'es' => 'pe',
-				'en' => 'us',
-				'pt' => 'br',
-				'fr' => 'fr',
-				'de' => 'de',
-			),
-			'url_structure'            => 'subdirectory', // subdirectory | subdomain | domain.
-			'domain_map'               => array(),
-			'default_engine'           => 'opensource',
-			'libretranslate_url'       => '',
-			'tone'                     => 'neutral', // formal | informal | technical | commercial | neutral.
-			'browser_detect'           => true,
-			'browser_detect_mode'      => 'banner', // banner | redirect | off.
-			'excluded_selectors'       => array( '.notranslate', 'code', 'pre', 'script', 'style' ),
-			'excluded_paths'           => array( '/wp-admin/', '/wp-login.php', '/wp-json/' ),
-			'translate_slugs'          => true,
-			'translate_seo_meta'       => true,
-			'translate_woocommerce'    => true,
-			'enable_html_cache'        => true,
-			'html_cache_ttl'           => 86400, // 24 horas.
-			'rate_limit_rpm'           => 120,
-			'delete_data_on_uninstall' => false,
-		);
+		$defaults                = Settings::defaults();
+		$defaults['source_lang'] = $source_lang;
 
-		if ( false === get_option( 'twp_settings', false ) ) {
-			add_option( 'twp_settings', $defaults, '', true );
+		if ( false === get_option( Settings::OPTION_NAME, false ) ) {
+			add_option( Settings::OPTION_NAME, $defaults, '', true );
 		}
 	}
 
 	/**
-	 * Programa la tarea cron diaria para limpiar el caché HTML de Nivel 3 expirado.
+	 * Programa la tarea cron diaria para limpiar la caché expirada.
 	 *
 	 * @return void
 	 */

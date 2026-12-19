@@ -1,9 +1,8 @@
 <?php
 /**
- * Detector de idioma activo y de preferencias del navegador (Accept-Language).
+ * Detector de idioma activo (cookie/cabecera) y de preferencias del navegador (Accept-Language).
  *
- * Soporta detección nativa para subdirectorios (/en/), subdominios (en.dominio.com)
- * y dominios independientes configurados en `twp_settings`.
+ * No utiliza slugs ni URLs SEO (/en/); la selección de idioma funciona de forma instantánea.
  *
  * @package TraduceWP\Routing
  */
@@ -45,7 +44,7 @@ final class LanguageDetector {
 	}
 
 	/**
-	 * Devuelve el código de idioma activo para la petición HTTP actual.
+	 * Devuelve el código de idioma activo para la petición actual.
 	 *
 	 * @return string
 	 */
@@ -55,27 +54,23 @@ final class LanguageDetector {
 		}
 
 		$source    = $this->settings->get_source_lang();
-		$targets   = $this->settings->get_target_langs();
-		$structure = (string) $this->settings->get( 'url_structure', 'subdirectory' );
+		$supported = $this->settings->get_all_langs();
 
-		if ( empty( $targets ) ) {
-			$this->current_lang = $source;
-			return $this->current_lang;
+		if ( ! empty( $_COOKIE['twp_lang'] ) ) {
+			$cookie_lang = strtolower( sanitize_key( wp_unslash( (string) $_COOKIE['twp_lang'] ) ) );
+			if ( in_array( $cookie_lang, $supported, true ) ) {
+				$this->current_lang = $cookie_lang;
+				return $this->current_lang;
+			}
 		}
 
-		$detected = match ( $structure ) {
-			'subdomain' => $this->detect_from_subdomain( $targets ),
-			'domain'    => $this->detect_from_domain_map( $targets ),
-			default     => $this->detect_from_subdirectory( $targets ),
-		};
-
-		$this->current_lang = $detected ?? $source;
+		$this->current_lang = $source;
 
 		return $this->current_lang;
 	}
 
 	/**
-	 * Indica si la petición actual se sirve en un idioma traducido (distinto al origen).
+	 * Indica si la petición actual usa un idioma distinto al idioma origen.
 	 *
 	 * @return bool
 	 */
@@ -119,73 +114,5 @@ final class LanguageDetector {
 		arsort( $weighted );
 
 		return (string) array_key_first( $weighted );
-	}
-
-	/**
-	 * Detecta el idioma desde el primer segmento del path (/en/..., /fr/...).
-	 *
-	 * @param string[] $targets Idiomas destino válidos.
-	 * @return string|null
-	 */
-	private function detect_from_subdirectory( array $targets ): ?string {
-		$request_uri = isset( $_SERVER['REQUEST_URI'] )
-			? sanitize_text_field( wp_unslash( (string) $_SERVER['REQUEST_URI'] ) )
-			: '/';
-
-		$path      = (string) wp_parse_url( $request_uri, PHP_URL_PATH );
-		$home_path = (string) wp_parse_url( home_url( '/' ), PHP_URL_PATH );
-
-		if ( '' !== $home_path && '/' !== $home_path && str_starts_with( $path, $home_path ) ) {
-			$path = substr( $path, strlen( $home_path ) );
-		}
-
-		$segments = explode( '/', trim( $path, '/' ) );
-		$first    = strtolower( $segments[0] ?? '' );
-
-		return in_array( $first, $targets, true ) ? $first : null;
-	}
-
-	/**
-	 * Detecta el idioma desde el subdominio (ej. en.midominio.com).
-	 *
-	 * @param string[] $targets Idiomas destino válidos.
-	 * @return string|null
-	 */
-	private function detect_from_subdomain( array $targets ): ?string {
-		$host = isset( $_SERVER['HTTP_HOST'] )
-			? strtolower( sanitize_text_field( wp_unslash( (string) $_SERVER['HTTP_HOST'] ) ) )
-			: '';
-		$host = explode( ':', $host )[0];
-
-		$parts = explode( '.', $host );
-		$sub   = $parts[0] ?? '';
-
-		return in_array( $sub, $targets, true ) ? $sub : null;
-	}
-
-	/**
-	 * Detecta el idioma desde el mapa de dominios independientes (`domain_map`).
-	 *
-	 * @param string[] $targets Idiomas destino válidos.
-	 * @return string|null
-	 */
-	private function detect_from_domain_map( array $targets ): ?string {
-		$host = isset( $_SERVER['HTTP_HOST'] )
-			? strtolower( sanitize_text_field( wp_unslash( (string) $_SERVER['HTTP_HOST'] ) ) )
-			: '';
-		$host = explode( ':', $host )[0];
-
-		$domain_map = $this->settings->get( 'domain_map', array() );
-		if ( ! is_array( $domain_map ) ) {
-			return null;
-		}
-
-		foreach ( $domain_map as $lang => $mapped_host ) {
-			if ( in_array( $lang, $targets, true ) && strtolower( (string) $mapped_host ) === $host ) {
-				return (string) $lang;
-			}
-		}
-
-		return null;
 	}
 }

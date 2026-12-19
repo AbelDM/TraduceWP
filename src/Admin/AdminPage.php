@@ -2,9 +2,7 @@
 /**
  * Página de administración moderna en React / WordPress Components.
  *
- * Carga el bundle compilado (`build/admin.js`) si existe, o el módulo nativo
- * `assets/admin/admin-app.js` basado en `wp-element`, `wp-components` y `wp-api-fetch`
- * para funcionar inmediatamente sin paso previo de compilación.
+ * Incluye ícono personalizado SVG en el menú lateral y cabecera de TraduceWP.
  *
  * @package TraduceWP\Admin
  */
@@ -60,18 +58,21 @@ final class AdminPage {
 	}
 
 	/**
-	 * Añade el menú principal de TraduceWP en el escritorio de WordPress.
+	 * Añade el menú principal de TraduceWP con ícono SVG personalizado.
 	 *
 	 * @return void
 	 */
 	public function register_menu(): void {
+		$menu_svg = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none"><circle cx="10" cy="11" r="7" stroke="#a7aaad" stroke-width="1.8"/><ellipse cx="10" cy="11" rx="3.2" ry="7" stroke="#a7aaad" stroke-width="1.4"/><line x1="3" y1="11" x2="17" y2="11" stroke="#a7aaad" stroke-width="1.4"/><rect x="13" y="12" width="9" height="9" rx="2.5" fill="#a7aaad"/><text x="17.5" y="18.6" text-anchor="middle" font-size="6.5" font-weight="700" fill="#1d2327">A</text></svg>';
+		$icon_uri = 'data:image/svg+xml;base64,' . base64_encode( $menu_svg );
+
 		add_menu_page(
 			__( 'TraduceWP', 'traducewp' ),
 			__( 'TraduceWP', 'traducewp' ),
 			'manage_options',
 			self::MENU_SLUG,
 			array( $this, 'render_page' ),
-			'dashicons-translation',
+			$icon_uri,
 			65
 		);
 	}
@@ -155,6 +156,7 @@ final class AdminPage {
 			'twpAdminData',
 			array(
 				'version'     => TWP_VERSION,
+				'iconUrl'     => esc_url_raw( TWP_PLUGIN_URL . 'assets/images/plugin-icon.svg' ),
 				'restRoot'    => esc_url_raw( rest_url( 'traducewp/v1' ) ),
 				'nonce'       => wp_create_nonce( 'wp_rest' ),
 				'languages'   => SwitcherRenderer::LANGUAGE_NAMES,

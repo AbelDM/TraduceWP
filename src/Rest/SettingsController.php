@@ -1,9 +1,8 @@
 <?php
 /**
- * Controlador REST para configuración, credenciales cifradas, glosario y caché.
+ * Controlador REST para configuración, estilos del botón, glosario y caché.
  *
- * Todos los endpoints exigen `manage_options` y verificación nativa de nonce REST.
- * Las API Keys nunca se devuelven en texto plano.
+ * Sin gestión de API Keys ni servicios de IA de pago.
  *
  * @package TraduceWP\Rest
  */
@@ -16,7 +15,6 @@ use TraduceWP\Cache\CacheManager;
 use TraduceWP\Core\Settings;
 use TraduceWP\Database\GlossaryRepository;
 use TraduceWP\Database\TranslationRepository;
-use TraduceWP\Security\Crypto;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -36,13 +34,6 @@ final class SettingsController {
 	 * @var Settings
 	 */
 	private Settings $settings;
-
-	/**
-	 * Servicio criptográfico.
-	 *
-	 * @var Crypto
-	 */
-	private Crypto $crypto;
 
 	/**
 	 * Repositorio de glosario.
@@ -69,27 +60,24 @@ final class SettingsController {
 	 * Constructor.
 	 *
 	 * @param Settings              $settings     Configuración.
-	 * @param Crypto                $crypto       Cifrado de API Keys.
 	 * @param GlossaryRepository    $glossary     Repositorio de glosario.
 	 * @param TranslationRepository $translations Repositorio de traducciones.
 	 * @param CacheManager          $cache        Gestor de caché.
 	 */
 	public function __construct(
 		Settings $settings,
-		Crypto $crypto,
 		GlossaryRepository $glossary,
 		TranslationRepository $translations,
 		CacheManager $cache
 	) {
 		$this->settings     = $settings;
-		$this->crypto       = $crypto;
 		$this->glossary     = $glossary;
 		$this->translations = $translations;
 		$this->cache        = $cache;
 	}
 
 	/**
-	 * Registra todas las rutas administrativas en `rest_api_init`.
+	 * Registra las rutas administrativas en `rest_api_init`.
 	 *
 	 * @return void
 	 */
@@ -106,23 +94,6 @@ final class SettingsController {
 				array(
 					'methods'             => \WP_REST_Server::CREATABLE,
 					'callback'            => array( $this, 'save_settings' ),
-					'permission_callback' => array( $this, 'check_admin_permission' ),
-				),
-			)
-		);
-
-		register_rest_route(
-			self::NAMESPACE,
-			'/credentials',
-			array(
-				array(
-					'methods'             => \WP_REST_Server::READABLE,
-					'callback'            => array( $this, 'get_credentials' ),
-					'permission_callback' => array( $this, 'check_admin_permission' ),
-				),
-				array(
-					'methods'             => \WP_REST_Server::CREATABLE,
-					'callback'            => array( $this, 'save_credentials' ),
 					'permission_callback' => array( $this, 'check_admin_permission' ),
 				),
 			)
@@ -183,7 +154,7 @@ final class SettingsController {
 	}
 
 	/**
-	 * Verifica capacidad de administrador y sesión autenticada.
+	 * Verifica capacidad de administrador.
 	 *
 	 * @return bool|\WP_Error
 	 */
@@ -214,7 +185,7 @@ final class SettingsController {
 	}
 
 	/**
-	 * Guarda la configuración sanitizada y programa flush de rewrite rules si cambian rutas.
+	 * Guarda la configuración sanitizada.
 	 *
 	 * @param \WP_REST_Request $request Petición REST.
 	 * @return \WP_REST_Response
@@ -225,67 +196,12 @@ final class SettingsController {
 			return new \WP_REST_Response( array( 'message' => __( 'Cuerpo JSON inválido.', 'traducewp' ) ), 400 );
 		}
 
-		$previous = $this->settings->all();
 		$this->settings->update( $params );
-		$current = $this->settings->all();
-
-		if (
-			$previous['target_langs'] !== $current['target_langs']
-			|| $previous['url_structure'] !== $current['url_structure']
-		) {
-			update_option( 'twp_flush_rewrite_rules', '1', false );
-		}
 
 		return new \WP_REST_Response(
 			array(
 				'saved'    => true,
-				'settings' => $current,
-			),
-			200
-		);
-	}
-
-	/**
-	 * Devuelve únicamente el estado enmascarado de las claves API (nunca texto plano).
-	 *
-	 * @return \WP_REST_Response
-	 */
-	public function get_credentials(): \WP_REST_Response {
-		return new \WP_REST_Response(
-			array(
-				'credentials' => $this->crypto->get_masked_keys(),
-			),
-			200
-		);
-	}
-
-	/**
-	 * Cifra y guarda una o varias claves API enviadas desde el panel admin.
-	 *
-	 * @param \WP_REST_Request $request Petición REST.
-	 * @return \WP_REST_Response
-	 */
-	public function save_credentials( \WP_REST_Request $request ): \WP_REST_Response {
-		$params = $request->get_json_params();
-		if ( ! is_array( $params ) ) {
-			return new \WP_REST_Response( array( 'message' => __( 'Cuerpo JSON inválido.', 'traducewp' ) ), 400 );
-		}
-
-		foreach ( Crypto::PROVIDERS as $provider ) {
-			if ( array_key_exists( $provider, $params ) && is_string( $params[ $provider ] ) ) {
-				$raw = trim( $params[ $provider ] );
-				// Ignorar si el usuario envió el valor enmascarado sin modificar.
-				if ( str_contains( $raw, '•' ) ) {
-					continue;
-				}
-				$this->crypto->save_api_key( $provider, $raw );
-			}
-		}
-
-		return new \WP_REST_Response(
-			array(
-				'saved'       => true,
-				'credentials' => $this->crypto->get_masked_keys(),
+				'settings' => $this->settings->all(),
 			),
 			200
 		);
@@ -357,7 +273,7 @@ final class SettingsController {
 	}
 
 	/**
-	 * Devuelve estadísticas de caché Nivel 2 y configuración de Nivel 3.
+	 * Devuelve estadísticas de caché Nivel 2.
 	 *
 	 * @return \WP_REST_Response
 	 */
@@ -371,7 +287,7 @@ final class SettingsController {
 	}
 
 	/**
-	 * Vacía la caché HTML de Nivel 3 (opcionalmente filtrada por idioma).
+	 * Vacía la caché HTML y memoria local.
 	 *
 	 * @param \WP_REST_Request $request Petición REST.
 	 * @return \WP_REST_Response

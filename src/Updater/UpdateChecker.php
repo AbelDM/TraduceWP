@@ -2,8 +2,8 @@
 /**
  * Sistema de actualizaciones automáticas nativo desde GitHub (wp-plugins-updates).
  *
- * Integra el plugin con el actualizador nativo de WordPress leyendo un manifiesto JSON
- * alojado en https://github.com/AbelDM/wp-plugins-updates sin librerías de terceros.
+ * Incluye acción "Buscar actualizaciones" en la lista de plugins e ícono oficial
+ * del plugin en las pantallas de Plugins y Actualizaciones de WordPress.
  *
  * @package TraduceWP\Updater
  */
@@ -16,13 +16,11 @@ defined( 'ABSPATH' ) || exit;
 
 /**
  * Class UpdateChecker
- *
- * Verifica nuevas versiones de TraduceWP y provee el modal de detalles del plugin.
  */
 final class UpdateChecker {
 
 	/**
-	 * Clave del transient para cachear la respuesta del manifiesto remoto.
+	 * Clave del transient para cachear el manifiesto remoto.
 	 */
 	private const CACHE_KEY = 'twp_update_manifest_cache';
 
@@ -32,7 +30,7 @@ final class UpdateChecker {
 	private const CACHE_TTL = 21600;
 
 	/**
-	 * Hosts permitidos para descargar manifiestos y paquetes ZIP (prevención de SSRF).
+	 * Hosts HTTPS permitidos (prevención de SSRF).
 	 *
 	 * @var string[]
 	 */
@@ -65,7 +63,7 @@ final class UpdateChecker {
 	private string $current_version;
 
 	/**
-	 * URL HTTPS del manifiesto JSON en wp-plugins-updates.
+	 * URL HTTPS del manifiesto JSON remoto.
 	 *
 	 * @var string
 	 */
@@ -90,7 +88,7 @@ final class UpdateChecker {
 	}
 
 	/**
-	 * Registra los hooks de actualización de WordPress.
+	 * Registra hooks de actualización, enlace "Buscar actualizaciones" y avisos admin.
 	 *
 	 * @return void
 	 */
@@ -98,10 +96,116 @@ final class UpdateChecker {
 		add_filter( 'pre_set_site_transient_update_plugins', array( $this, 'check_for_update' ) );
 		add_filter( 'plugins_api', array( $this, 'plugin_info' ), 20, 3 );
 		add_action( 'upgrader_process_complete', array( $this, 'purge_cache_after_upgrade' ), 10, 2 );
+
+		if ( is_admin() ) {
+			add_filter( 'plugin_action_links_' . $this->plugin_basename, array( $this, 'add_check_updates_link' ), 20 );
+			add_action( 'admin_init', array( $this, 'handle_manual_update_check' ) );
+			add_action( 'admin_notices', array( $this, 'render_manual_check_notice' ) );
+		}
 	}
 
 	/**
-	 * Inyecta la información de nueva versión en el transient de actualizaciones de WordPress.
+	 * Añade el enlace "Buscar actualizaciones" en la fila del plugin dentro de Plugins.
+	 *
+	 * @param string[] $links Enlaces de acción actuales.
+	 * @return string[]
+	 */
+	public function add_check_updates_link( array $links ): array {
+		if ( ! current_user_can( 'update_plugins' ) ) {
+			return $links;
+		}
+
+		$check_url = wp_nonce_url(
+			admin_url( 'plugins.php?twp_check_updates=1' ),
+			'twp_check_updates'
+		);
+
+		$links[] = sprintf(
+			'<a href="%s">%s</a>',
+			esc_url( $check_url ),
+			esc_html__( 'Buscar actualizaciones', 'traducewp' )
+		);
+
+		return $links;
+	}
+
+	/**
+	 * Procesa la comprobación manual de actualizaciones disparada desde Plugins.
+	 *
+	 * @return void
+	 */
+	public function handle_manual_update_check(): void {
+		if ( empty( $_GET['twp_check_updates'] ) ) {
+			return;
+		}
+
+		if ( ! current_user_can( 'update_plugins' ) ) {
+			wp_die( esc_html__( 'No tienes permisos para buscar actualizaciones.', 'traducewp' ) );
+		}
+
+		check_admin_referer( 'twp_check_updates' );
+
+		delete_transient( self::CACHE_KEY );
+		delete_site_transient( 'update_plugins' );
+
+		$remote         = $this->fetch_manifest( true );
+		$remote_version = is_array( $remote ) ? sanitize_text_field( (string) ( $remote['version'] ?? '' ) ) : '';
+		$has_update     = '' !== $remote_version && version_compare( $this->current_version, $remote_version, '<' );
+
+		wp_update_plugins();
+
+		$redirect_url = add_query_arg(
+			array(
+				'twp_update_checked' => $has_update ? 'available' : 'latest',
+				'twp_remote_ver'     => rawurlencode( $remote_version ),
+			),
+			admin_url( 'plugins.php' )
+		);
+
+		wp_safe_redirect( $redirect_url );
+		exit;
+	}
+
+	/**
+	 * Muestra el aviso informativo tras pulsar "Buscar actualizaciones".
+	 *
+	 * @return void
+	 */
+	public function render_manual_check_notice(): void {
+		// phpcs:ignore WordPress.Security.NonceVerification.Recommended
+		if ( empty( $_GET['twp_update_checked'] ) || ! current_user_can( 'update_plugins' ) ) {
+			return;
+		}
+
+		// phpcs:ignore WordPress.Security.NonceVerification.Recommended
+		$status = sanitize_key( wp_unslash( (string) $_GET['twp_update_checked'] ) );
+		// phpcs:ignore WordPress.Security.NonceVerification.Recommended
+		$remote_ver = isset( $_GET['twp_remote_ver'] ) ? sanitize_text_field( wp_unslash( (string) $_GET['twp_remote_ver'] ) ) : '';
+
+		if ( 'available' === $status && '' !== $remote_ver ) {
+			printf(
+				'<div class="notice notice-info is-dismissible"><p><strong>TraduceWP:</strong> %s</p></div>',
+				sprintf(
+					/* translators: %s: Remote plugin version. */
+					esc_html__( 'Hay una nueva versión disponible (%s). Ya puedes actualizar desde esta lista.', 'traducewp' ),
+					esc_html( $remote_ver )
+				)
+			);
+			return;
+		}
+
+		printf(
+			'<div class="notice notice-success is-dismissible"><p><strong>TraduceWP:</strong> %s</p></div>',
+			sprintf(
+				/* translators: %s: Current plugin version. */
+				esc_html__( 'Tienes instalada la última versión disponible (%s).', 'traducewp' ),
+				esc_html( $this->current_version )
+			)
+		);
+	}
+
+	/**
+	 * Inyecta la información de nueva versión y el ícono en el transient de WordPress.
 	 *
 	 * @param mixed $transient Objeto transient `update_plugins`.
 	 * @return mixed
@@ -131,6 +235,11 @@ final class UpdateChecker {
 		$compatible = version_compare( (string) $wp_version, $requires_wp, '>=' )
 			&& version_compare( PHP_VERSION, $requires_php, '>=' );
 
+		$icon_url = TWP_PLUGIN_URL . 'assets/images/plugin-icon.svg';
+		if ( isset( $remote['icons']['svg'] ) && $this->is_allowed_url( (string) $remote['icons']['svg'] ) ) {
+			$icon_url = esc_url_raw( (string) $remote['icons']['svg'] );
+		}
+
 		$update_obj = (object) array(
 			'id'            => $this->plugin_basename,
 			'slug'          => $this->plugin_slug,
@@ -141,6 +250,10 @@ final class UpdateChecker {
 			'tested'        => $tested_wp,
 			'requires_php'  => $requires_php,
 			'requires'      => $requires_wp,
+			'icons'         => array(
+				'svg'     => $icon_url,
+				'default' => $icon_url,
+			),
 			'compatibility' => new \stdClass(),
 		);
 
@@ -155,7 +268,7 @@ final class UpdateChecker {
 	}
 
 	/**
-	 * Proporciona los datos para el modal "Ver detalles de la versión" en Plugins.
+	 * Proporciona los datos e ícono para el modal "Ver detalles de la versión" en Plugins.
 	 *
 	 * @param false|object|array<string, mixed> $result Resultado previo del filtro.
 	 * @param string                            $action Acción solicitada a plugins_api.
@@ -188,6 +301,11 @@ final class UpdateChecker {
 			}
 		}
 
+		$icon_url = TWP_PLUGIN_URL . 'assets/images/plugin-icon.svg';
+		if ( isset( $remote['icons']['svg'] ) && $this->is_allowed_url( (string) $remote['icons']['svg'] ) ) {
+			$icon_url = esc_url_raw( (string) $remote['icons']['svg'] );
+		}
+
 		$info                = new \stdClass();
 		$info->name          = sanitize_text_field( (string) ( $remote['name'] ?? 'TraduceWP' ) );
 		$info->slug          = $this->plugin_slug;
@@ -199,6 +317,10 @@ final class UpdateChecker {
 		$info->requires_php  = sanitize_text_field( (string) ( $remote['requires_php'] ?? TWP_MIN_PHP_VERSION ) );
 		$info->last_updated  = sanitize_text_field( (string) ( $remote['last_updated'] ?? '' ) );
 		$info->download_link = $download_url;
+		$info->icons         = array(
+			'svg'     => $icon_url,
+			'default' => $icon_url,
+		);
 		$info->sections      = $sections;
 
 		return $info;
@@ -225,26 +347,29 @@ final class UpdateChecker {
 	/**
 	 * Obtiene y cachea el manifiesto JSON remoto con validación estricta HTTPS.
 	 *
+	 * @param bool $force_refresh Omitir caché local transient.
 	 * @return array<string, mixed>|null
 	 */
-	private function fetch_manifest(): ?array {
+	private function fetch_manifest( bool $force_refresh = false ): ?array {
 		if ( ! $this->is_allowed_url( $this->manifest_url ) ) {
 			return null;
 		}
 
-		$cached = get_transient( self::CACHE_KEY );
-		if ( is_array( $cached ) ) {
-			return $cached;
+		if ( ! $force_refresh ) {
+			$cached = get_transient( self::CACHE_KEY );
+			if ( is_array( $cached ) ) {
+				return $cached;
+			}
 		}
 
 		$response = wp_safe_remote_get(
 			$this->manifest_url,
 			array(
-				'timeout'             => 10,
-				'redirection'         => 2,
-				'sslverify'           => true,
-				'reject_unsafe_urls'  => true,
-				'headers'             => array(
+				'timeout'            => 10,
+				'redirection'        => 2,
+				'sslverify'          => true,
+				'reject_unsafe_urls' => true,
+				'headers'            => array(
 					'Accept' => 'application/json',
 				),
 			)
@@ -254,14 +379,11 @@ final class UpdateChecker {
 			return null;
 		}
 
-		$status_code = (int) wp_remote_retrieve_response_code( $response );
-		if ( 200 !== $status_code ) {
+		if ( 200 !== (int) wp_remote_retrieve_response_code( $response ) ) {
 			return null;
 		}
 
-		$body = (string) wp_remote_retrieve_body( $response );
-		$data = json_decode( $body, true );
-
+		$data = json_decode( (string) wp_remote_retrieve_body( $response ), true );
 		if ( ! is_array( $data ) || empty( $data['version'] ) ) {
 			return null;
 		}

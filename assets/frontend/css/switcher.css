@@ -1,10 +1,10 @@
-/* TraduceWP Switcher, Portal Menu & Banner — Ultra-lightweight styles */
+/* TraduceWP Switcher, Portal Menu & Customizable Button Styles */
 .twp-switcher {
 	position: relative;
 	display: inline-block;
-	font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-	font-size: 14px;
-	line-height: 1.4;
+	font-family: var(--twp-btn-font, inherit);
+	font-size: var(--twp-btn-size, 14px);
+	line-height: 1.35;
 	z-index: 9999;
 }
 
@@ -19,19 +19,24 @@
 	display: inline-flex;
 	align-items: center;
 	gap: 8px;
-	padding: 8px 12px;
-	background: #fff;
-	color: #111827;
-	border: 1px solid #d1d5db;
-	border-radius: 8px;
+	padding: var(--twp-btn-py, 8px) var(--twp-btn-px, 14px);
+	background: var(--twp-btn-bg, #ffffff);
+	color: var(--twp-btn-color, #111827);
+	border: 1px solid var(--twp-btn-border, #d1d5db);
+	border-radius: var(--twp-btn-radius, 8px);
+	font-family: var(--twp-btn-font, inherit);
+	font-size: var(--twp-btn-size, 14px);
+	font-weight: var(--twp-btn-weight, 500);
+	text-transform: var(--twp-btn-transform, none);
 	cursor: pointer;
 	box-shadow: 0 1px 2px rgba(0, 0, 0, 0.06);
-	transition: border-color 0.15s ease, box-shadow 0.15s ease;
+	transition: background-color 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease;
 }
 
 .twp-switcher__trigger:hover,
 .twp-switcher__trigger:focus-visible {
-	border-color: #2563eb;
+	background: var(--twp-btn-bg-hover, #f8fafc);
+	border-color: var(--twp-btn-border, #2563eb);
 	outline: none;
 	box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.15);
 }
@@ -41,21 +46,34 @@
 	align-items: center;
 }
 
+.twp-switcher__caret {
+	display: inline-flex;
+	align-items: center;
+	color: var(--twp-btn-icon, #4b5563);
+	transition: transform 0.15s ease;
+}
+
+.twp-switcher__trigger[aria-expanded="true"] .twp-switcher__caret {
+	transform: rotate(180deg);
+}
+
 .twp-switcher__menu {
 	position: fixed;
-	min-width: 160px;
+	min-width: 165px;
 	max-height: 320px;
 	overflow-y: auto;
 	margin: 0;
 	padding: 6px;
 	list-style: none;
-	background: #fff;
-	border: 1px solid #e5e7eb;
-	border-radius: 10px;
+	background: var(--twp-btn-bg, #ffffff);
+	border: 1px solid var(--twp-btn-border, #e5e7eb);
+	border-radius: var(--twp-btn-radius, 10px);
 	box-shadow: 0 14px 32px rgba(15, 23, 42, 0.22);
 	z-index: 2147483647 !important;
-	font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-	font-size: 14px;
+	font-family: var(--twp-btn-font, system-ui, -apple-system, sans-serif);
+	font-size: var(--twp-btn-size, 14px);
+	font-weight: var(--twp-btn-weight, 500);
+	text-transform: var(--twp-btn-transform, none);
 	line-height: 1.4;
 }
 
@@ -69,7 +87,7 @@
 	align-items: center;
 	gap: 8px;
 	padding: 8px 10px;
-	color: #1f2937;
+	color: var(--twp-btn-color, #1f2937);
 	text-decoration: none;
 	border-radius: 6px;
 	white-space: nowrap;
@@ -77,8 +95,8 @@
 
 .twp-switcher__menu a:hover,
 .twp-switcher__menu a.is-active {
-	background: #eff6ff;
-	color: #1d4ed8;
+	background: var(--twp-btn-bg-hover, #eff6ff);
+	filter: brightness(0.97);
 }
 
 .twp-switcher__list {
@@ -90,20 +108,28 @@
 	list-style: none;
 }
 
+.twp-switcher__item a {
+	background: var(--twp-btn-bg, #ffffff);
+	border: 1px solid var(--twp-btn-border, #d1d5db);
+	border-radius: var(--twp-btn-radius, 8px);
+	padding: var(--twp-btn-py, 8px) var(--twp-btn-px, 14px);
+}
+
 .twp-switcher__item.is-active a {
-	font-weight: 600;
-	background: #eff6ff;
-	color: #1d4ed8;
+	font-weight: 700;
+	box-shadow: inset 0 0 0 1px var(--twp-btn-icon, #2563eb);
 }
 
 .twp-flag {
 	flex-shrink: 0;
+	width: var(--twp-flag-w, 20px);
+	height: auto;
 	border-radius: 2px;
 	box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.1);
 }
 
 html.twp-is-translating .twp-switcher__trigger {
-	opacity: 0.75;
+	opacity: 0.78;
 	cursor: progress;
 }
 
