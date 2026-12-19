@@ -101,39 +101,6 @@ final class SettingsController {
 
 		register_rest_route(
 			self::NAMESPACE,
-			'/glossary',
-			array(
-				array(
-					'methods'             => \WP_REST_Server::READABLE,
-					'callback'            => array( $this, 'get_glossary' ),
-					'permission_callback' => array( $this, 'check_admin_permission' ),
-				),
-				array(
-					'methods'             => \WP_REST_Server::CREATABLE,
-					'callback'            => array( $this, 'create_glossary_rule' ),
-					'permission_callback' => array( $this, 'check_admin_permission' ),
-				),
-			)
-		);
-
-		register_rest_route(
-			self::NAMESPACE,
-			'/glossary/(?P<id>\d+)',
-			array(
-				'methods'             => \WP_REST_Server::DELETABLE,
-				'callback'            => array( $this, 'delete_glossary_rule' ),
-				'permission_callback' => array( $this, 'check_admin_permission' ),
-				'args'                => array(
-					'id' => array(
-						'required'          => true,
-						'validate_callback' => static fn( mixed $v ): bool => is_numeric( $v ) && (int) $v > 0,
-					),
-				),
-			)
-		);
-
-		register_rest_route(
-			self::NAMESPACE,
 			'/cache/stats',
 			array(
 				'methods'             => \WP_REST_Server::READABLE,
@@ -298,7 +265,7 @@ final class SettingsController {
 			? sanitize_key( (string) $params['lang'] )
 			: null;
 
-		$this->cache->flush_html_cache( $target_lang );
+		$this->cache->flush_html_cache( $target_lang, true );
 
 		return new \WP_REST_Response(
 			array(

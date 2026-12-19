@@ -150,13 +150,13 @@ final class PublicTranslationController {
 			return new \WP_REST_Response( array( 'translations' => array() ), 200 );
 		}
 
-		// Limitar a 150 cadenas y 2000 caracteres por cadena para evitar abuso de cuota.
+		// Limitar a 200 cadenas y normalizar espacios para coincidencia exacta con el frontend.
 		$clean_texts = array();
-		foreach ( array_slice( $raw_texts, 0, 150 ) as $item ) {
+		foreach ( array_slice( $raw_texts, 0, 200 ) as $item ) {
 			if ( is_string( $item ) ) {
-				$trimmed = trim( wp_strip_all_tags( $item ) );
-				if ( '' !== $trimmed && strlen( $trimmed ) <= 2000 ) {
-					$clean_texts[] = $trimmed;
+				$normalized = (string) preg_replace( '/\s+/u', ' ', trim( $item ) );
+				if ( '' !== $normalized && strlen( $normalized ) <= 2500 ) {
+					$clean_texts[] = $normalized;
 				}
 			}
 		}

@@ -1,20 +1,20 @@
 {
   "name": "TraduceWP",
   "slug": "traducewp",
-  "version": "1.2.0",
-  "author": "<a href=\"https://github.com/AbelDM\">AbelDM</a>",
+  "version": "1.3.0",
+  "author": "<a href=\"https://github.com/AbelDM\">Abel Daza (AbelDM)</a>",
   "homepage": "https://github.com/AbelDM/TraduceWP",
-  "download_url": "https://raw.githubusercontent.com/AbelDM/wp-plugins-updates/main/traducewp/traducewp-1.2.0.zip",
+  "download_url": "https://raw.githubusercontent.com/AbelDM/wp-plugins-updates/main/traducewp/traducewp-1.3.0.zip",
   "requires": "6.5",
   "tested": "6.7",
   "requires_php": "8.2",
-  "last_updated": "2026-12-19 18:20:00",
+  "last_updated": "2026-12-19 18:40:00",
   "icons": {
     "svg": "https://raw.githubusercontent.com/AbelDM/TraduceWP/main/assets/images/plugin-icon.svg"
   },
   "sections": {
-    "description": "<p>Plugin profesional de WordPress para traducción automática instantánea con recursos Open Source (sin API Keys de pago ni recarga de página), botón de idiomas 100% personalizable en colores, tamaño y tipografía, banderas configurables por país (Perú por defecto para Español) y caché inteligente de 3 niveles.</p>",
-    "installation": "<ol><li>Sube <code>traducewp-1.2.0.zip</code> desde <strong>Plugins &gt; Añadir nuevo &gt; Subir plugin</strong>.</li><li>Activa <strong>TraduceWP</strong>.</li><li>Coloca <code>[traducewp_switcher]</code> o el bloque Gutenberg y personaliza idiomas, banderas y estilo del botón en <strong>TraduceWP</strong>.</li></ol>",
-    "changelog": "<h4>1.2.0</h4><ul><li><strong>Velocidad ultra-rápida:</strong> Traducción en lotes compactos (~180ms), peticiones paralelas priorizando primero lo visible en pantalla y caché persistente en <code>localStorage</code> (0ms en visitas repetidas).</li><li><strong>Personalizador visual del botón:</strong> Nueva pestaña <em>Estilo del Botón</em> con vista previa en vivo para cambiar fondo, hover, color de texto, color de ícono, borde, tamaño/relleno, redondeo, tamaño de bandera, fuente, tamaño y grosor de letra, y texto personalizado.</li><li><strong>Enlace Buscar actualizaciones e ícono oficial:</strong> Acción directa <em>Buscar actualizaciones</em> en la lista de plugins de WordPress e ícono SVG propio en el menú, lista de actualizaciones y panel.</li><li><strong>Limpieza total:</strong> Eliminadas todas las API Keys, enlaces de IA de pago y opciones de URLs SEO multilingües (/en/).</li></ul><h4>1.1.0</h4><ul><li>Motor Open Source por defecto, menú desplegable Portal con z-index máximo y banderas por país (Perú por defecto para Español).</li></ul>"
+    "description": "<p>Plugin profesional de WordPress para traducción automática instantánea con recursos Open Source (sin API Keys de pago ni recarga de página), cobertura completa de todos los textos e idiomas (incluyendo Italiano, Portugués, Japonés, Chino, etc.), botón 100% personalizable y panel moderno con guía de uso.</p>",
+    "installation": "<ol><li>Sube <code>traducewp-1.3.0.zip</code> desde <strong>Plugins &gt; Añadir nuevo &gt; Subir plugin</strong>.</li><li>Activa <strong>TraduceWP</strong>.</li><li>Coloca <code>[traducewp_switcher]</code> o el bloque Gutenberg y personaliza idiomas, banderas y estilo del botón en <strong>TraduceWP</strong>.</li></ol>",
+    "changelog": "<h4>1.3.0</h4><ul><li><strong>Soporte corregido para Italiano, Portugués, Japonés y todos los alfabetos:</strong> Nuevo delimitador numérico inmutable (<code>999991</code>) + división binaria automática y peticiones paralelas en servidor (<code>Requests::request_multiple</code>) que eliminan desalineaciones y aceleran la traducción.</li><li><strong>Cobertura total de textos del sitio:</strong> Ahora traduce <code>document.title</code>, nodos de texto, botones <code>&lt;input type=\"submit|button\"&gt;</code>, atributos (<code>placeholder</code>, <code>title</code>, <code>alt</code>, <code>aria-label</code>) y contenido inyectado dinámicamente mediante <code>MutationObserver</code> (Elementor, Divi, WooCommerce, modales).</li><li><strong>Panel de administración rediseñado:</strong> Interfaz moderna, creativa y compacta con botón de copiado rápido de shortcode, sin la pestaña de Glosario y Exclusiones.</li><li><strong>Nueva sección Guía de Uso y Autor:</strong> Guía paso a paso con ejemplos de shortcodes y ficha de autor (Abel Daza / AbelDM).</li></ul><h4>1.2.0</h4><ul><li>Personalizador visual del botón, ícono oficial, enlace Buscar actualizaciones y eliminación de API Keys de pago / URLs SEO.</li></ul>"
   }
 }

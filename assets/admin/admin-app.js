@@ -1,6 +1,5 @@
 /**
- * TraduceWP Admin Panel (Zero-build runtime using WordPress core wp.element, wp.components & wp.apiFetch).
- * 100% Open Source, sin API Keys de pago, sin URLs /en/, con personalizador completo del botón.
+ * TraduceWP v1.3.0 — Modern, Creative & Compact Admin Panel (Zero-build runtime).
  */
 (() => {
 	'use strict';
@@ -9,7 +8,6 @@
 	const {
 		TabPanel,
 		Card,
-		CardHeader,
 		CardBody,
 		SelectControl,
 		CheckboxControl,
@@ -57,22 +55,19 @@
 
 	function AdminApp() {
 		const [settings, setSettings] = useState(adminData.settings || null);
-		const [glossary, setGlossary] = useState([]);
-		const [newRule, setNewRule] = useState({ source_term: '', target_term: '', rule_type: 'do_not_translate', target_lang: '*' });
 		const [stats, setStats] = useState({ total: 0, locked: 0 });
 		const [notice, setNotice] = useState(null);
 		const [loading, setLoading] = useState(true);
 		const [hovered, setHovered] = useState(false);
+		const [copied, setCopied] = useState(false);
 
 		useEffect(() => {
 			Promise.all([
 				apiFetch({ path: '/traducewp/v1/settings' }),
-				apiFetch({ path: '/traducewp/v1/glossary' }),
 				apiFetch({ path: '/traducewp/v1/cache/stats' }),
 			])
-				.then(([sRes, gRes, stRes]) => {
+				.then(([sRes, stRes]) => {
 					setSettings(sRes.settings);
-					setGlossary(gRes.items || []);
 					setStats(stRes.stats || { total: 0, locked: 0 });
 				})
 				.catch((e) => setNotice({ status: 'error', message: e.message }))
@@ -83,6 +78,14 @@
 			return el('div', { className: 'twp-admin-loading' }, el(Spinner));
 		}
 
+		const copyShortcode = () => {
+			if (navigator.clipboard) {
+				navigator.clipboard.writeText('[traducewp_switcher]');
+				setCopied(true);
+				setTimeout(() => setCopied(false), 1800);
+			}
+		};
+
 		const saveSettings = (partial) => {
 			apiFetch({ path: '/traducewp/v1/settings', method: 'POST', data: partial })
 				.then((res) => {
@@ -92,30 +95,17 @@
 				.catch((e) => setNotice({ status: 'error', message: e.message }));
 		};
 
-		const addRule = () => {
-			if (!newRule.source_term.trim()) return;
-			apiFetch({ path: '/traducewp/v1/glossary', method: 'POST', data: newRule })
-				.then((res) => {
-					setGlossary(res.items || []);
-					setNewRule({ ...newRule, source_term: '', target_term: '' });
-					setNotice({ status: 'success', message: 'Regla añadida.' });
+		const flushCache = () => {
+			apiFetch({ path: '/traducewp/v1/cache/flush', method: 'POST', data: {} })
+				.then(() => apiFetch({ path: '/traducewp/v1/cache/stats' }))
+				.then((stRes) => {
+					setStats(stRes.stats || { total: 0, locked: 0 });
+					setNotice({ status: 'success', message: 'Caché del servidor purgada correctamente.' });
 				})
 				.catch((e) => setNotice({ status: 'error', message: e.message }));
 		};
 
-		const deleteRule = (id) => {
-			apiFetch({ path: `/traducewp/v1/glossary/${id}`, method: 'DELETE' })
-				.then((res) => setGlossary(res.items || []))
-				.catch((e) => setNotice({ status: 'error', message: e.message }));
-		};
-
-		const flushCache = () => {
-			apiFetch({ path: '/traducewp/v1/cache/flush', method: 'POST', data: {} })
-				.then(() => setNotice({ status: 'success', message: 'Caché purgada correctamente.' }))
-				.catch((e) => setNotice({ status: 'error', message: e.message }));
-		};
-
-		const langEntries = Object.entries(adminData.languages || { es: 'Español', en: 'English', fr: 'Français' });
+		const langEntries = Object.entries(adminData.languages || { es: 'Español', en: 'English', fr: 'Français', it: 'Italiano', pt: 'Português', ja: '日本語' });
 		const btn = settings.button_style || {};
 		const setBtnField = (key, val) => setSettings({ ...settings, button_style: { ...btn, [key]: val } });
 
@@ -128,13 +118,19 @@
 				el(
 					'div',
 					{ className: 'twp-admin-brand' },
-					adminData.iconUrl && el('img', { src: adminData.iconUrl, alt: 'TraduceWP', width: 44, height: 44, className: 'twp-admin-logo' }),
+					adminData.iconUrl && el('img', { src: adminData.iconUrl, alt: 'TraduceWP', width: 46, height: 46, className: 'twp-admin-logo' }),
 					el(
 						'div',
 						null,
-						el('h1', null, 'TraduceWP ', el('span', { className: 'twp-badge' }, `v${adminData.version || '1.2.0'}`)),
-						el('p', null, 'Traducción instantánea Open Source · Sin recargar página · Shortcode [traducewp_switcher]')
+						el('h1', null, 'TraduceWP ', el('span', { className: 'twp-badge' }, `v${adminData.version || '1.3.0'}`)),
+						el('p', null, 'Traducción instantánea Open Source · Sin recargar página · Sin API Keys')
 					)
+				),
+				el(
+					'div',
+					{ className: 'twp-shortcode-box' },
+					el('code', null, '[traducewp_switcher]'),
+					el('button', { type: 'button', className: 'twp-copy-btn', onClick: copyShortcode }, copied ? 'Copiado' : 'Copiar')
 				)
 			),
 			notice && el(Notice, { status: notice.status, isDismissible: true, onRemove: () => setNotice(null) }, notice.message),
@@ -146,8 +142,8 @@
 					tabs: [
 						{ name: 'languages', title: 'Idiomas y Banderas' },
 						{ name: 'button', title: 'Estilo del Botón' },
-						{ name: 'glossary', title: 'Glosario y Exclusiones' },
-						{ name: 'cache', title: 'Caché y Rendimiento' },
+						{ name: 'cache', title: 'Caché y Velocidad' },
+						{ name: 'guide', title: 'Guía de Uso y Autor' },
 					],
 				},
 				(tab) => {
@@ -157,16 +153,30 @@
 						return el(
 							Card,
 							{ className: 'twp-card' },
-							el(CardHeader, null, el('h2', null, 'Idiomas y Banderas por País')),
 							el(
 								CardBody,
 								null,
-								el(SelectControl, {
-									label: 'Idioma origen del sitio',
-									value: settings.source_lang,
-									options: langEntries.map(([code, name]) => ({ label: `${name} (${code})`, value: code })),
-									onChange: (source_lang) => setSettings({ ...settings, source_lang }),
-								}),
+								el('h2', { className: 'twp-card-title' }, 'Idiomas y Banderas por País'),
+								el(
+									'div',
+									{ className: 'twp-grid-two' },
+									el(SelectControl, {
+										label: 'Idioma origen del sitio',
+										value: settings.source_lang,
+										options: langEntries.map(([code, name]) => ({ label: `${name} (${code})`, value: code })),
+										onChange: (source_lang) => setSettings({ ...settings, source_lang }),
+									}),
+									el(SelectControl, {
+										label: 'Detección de idioma del navegador',
+										value: settings.browser_detect_mode || 'banner',
+										options: [
+											{ label: 'Banner de sugerencia no intrusivo', value: 'banner' },
+											{ label: 'Desactivado', value: 'off' },
+										],
+										onChange: (browser_detect_mode) =>
+											setSettings({ ...settings, browser_detect: browser_detect_mode !== 'off', browser_detect_mode }),
+									})
+								),
 								el('p', { className: 'twp-section-label' }, 'Idiomas disponibles en el selector'),
 								el(
 									'div',
@@ -187,7 +197,7 @@
 											})
 										)
 								),
-								el('p', { className: 'twp-section-label' }, 'Bandera por país para cada idioma'),
+								el('p', { className: 'twp-section-label' }, 'Bandera por país'),
 								el(
 									'div',
 									{ className: 'twp-grid-two' },
@@ -207,21 +217,10 @@
 											})
 										)
 								),
-								el(SelectControl, {
-									label: 'Detección de idioma del navegador',
-									value: settings.browser_detect_mode || 'banner',
-									options: [
-										{ label: 'Banner de sugerencia no intrusivo', value: 'banner' },
-										{ label: 'Desactivado', value: 'off' },
-									],
-									onChange: (browser_detect_mode) =>
-										setSettings({ ...settings, browser_detect: browser_detect_mode !== 'off', browser_detect_mode }),
-								}),
-								el(TextControl, {
-									label: 'Instancia propia de LibreTranslate (opcional, Open Source)',
-									placeholder: 'Déjalo vacío para usar el motor automático rápido gratuito',
-									value: settings.libretranslate_url || '',
-									onChange: (libretranslate_url) => setSettings({ ...settings, libretranslate_url }),
+								el(ToggleControl, {
+									label: 'Traducir fragmentos dinámicos de WooCommerce',
+									checked: Boolean(settings.translate_woocommerce),
+									onChange: (translate_woocommerce) => setSettings({ ...settings, translate_woocommerce }),
 								}),
 								el(Button, { variant: 'primary', onClick: () => saveSettings(settings) }, 'Guardar idiomas y banderas')
 							)
@@ -251,10 +250,10 @@
 						return el(
 							Card,
 							{ className: 'twp-card' },
-							el(CardHeader, null, el('h2', null, 'Personalización del Botón de Idiomas')),
 							el(
 								CardBody,
 								null,
+								el('h2', { className: 'twp-card-title' }, 'Personalización del Botón de Idiomas'),
 								el(
 									'div',
 									{ className: 'twp-preview-box' },
@@ -288,13 +287,13 @@
 									el(
 										'div',
 										null,
-										el('h3', null, 'Colores y Tamaño'),
+										el('p', { className: 'twp-section-label' }, 'Colores y Tamaño'),
 										el(
 											'div',
 											{ className: 'twp-color-grid' },
 											[
 												['bg_color', 'Fondo'],
-												['bg_hover_color', 'Fondo hover'],
+												['bg_hover_color', 'Hover'],
 												['text_color', 'Texto'],
 												['icon_color', 'Ícono'],
 												['border_color', 'Borde'],
@@ -315,9 +314,9 @@
 									el(
 										'div',
 										null,
-										el('h3', null, 'Tipografía y Texto'),
+										el('p', { className: 'twp-section-label' }, 'Tipografía y Texto'),
 										el(TextControl, {
-											label: 'Texto personalizado del botón (opcional)',
+											label: 'Texto personalizado (opcional)',
 											help: 'Vacío = idioma activo. Admite {lang} o {code}.',
 											value: btn.custom_label || '',
 											onChange: (v) => setBtnField('custom_label', v),
@@ -335,71 +334,118 @@
 						);
 					}
 
-					if (tab.name === 'glossary') {
+					if (tab.name === 'cache') {
 						return el(
-							Card,
-							{ className: 'twp-card' },
-							el(CardHeader, null, el('h2', null, 'Glosario y Exclusiones')),
+							'div',
+							{ className: 'twp-grid-two' },
 							el(
-								CardBody,
-								null,
-								el(SelectControl, {
-									label: 'Tipo',
-									value: newRule.rule_type,
-									options: [
-										{ label: 'No traducir nunca', value: 'do_not_translate' },
-										{ label: 'Reemplazo fijo', value: 'replace' },
-									],
-									onChange: (rule_type) => setNewRule({ ...newRule, rule_type }),
-								}),
-								el(TextControl, {
-									label: 'Término origen',
-									value: newRule.source_term,
-									onChange: (source_term) => setNewRule({ ...newRule, source_term }),
-								}),
-								newRule.rule_type === 'replace' &&
-									el(TextControl, {
-										label: 'Traducción fija',
-										value: newRule.target_term,
-										onChange: (target_term) => setNewRule({ ...newRule, target_term }),
-									}),
-								el(Button, { variant: 'primary', onClick: addRule }, 'Añadir regla'),
+								Card,
+								{ className: 'twp-card' },
 								el(
-									'table',
-									{ className: 'widefat striped twp-table' },
+									CardBody,
+									null,
+									el('h2', { className: 'twp-card-title' }, 'Estado de la Caché Instantánea'),
 									el(
-										'tbody',
-										null,
-										glossary.map((row) =>
-											el(
-												'tr',
-												{ key: row.id },
-												el('td', null, el('strong', null, row.source_term)),
-												el('td', null, row.rule_type),
-												el('td', null, row.target_term || '—'),
-												el('td', null, el(Button, { isDestructive: true, variant: 'secondary', onClick: () => deleteRule(row.id) }, 'Eliminar'))
-											)
-										)
-									)
+										'div',
+										{ className: 'twp-stats-grid' },
+										el('div', { className: 'twp-stat-box' }, el('span', { className: 'twp-stat-value' }, String(stats.total || 0)), el('span', { className: 'twp-stat-label' }, 'Cadenas en caché MySQL')),
+										el('div', { className: 'twp-stat-box' }, el('span', { className: 'twp-stat-value' }, String((settings.target_langs || []).length + 1)), el('span', { className: 'twp-stat-label' }, 'Idiomas activos'))
+									),
+									el(Button, { variant: 'secondary', isDestructive: true, onClick: flushCache }, 'Purgar toda la caché de traducciones')
+								)
+							),
+							el(
+								Card,
+								{ className: 'twp-card' },
+								el(
+									CardBody,
+									null,
+									el('h2', { className: 'twp-card-title' }, 'Motor Open Source y Avanzado'),
+									el(TextControl, {
+										label: 'Instancia propia de LibreTranslate (opcional)',
+										help: 'Déjalo vacío para usar el motor automático gratuito ultra-rápido.',
+										placeholder: 'https://tu-libretranslate.dominio.com/translate',
+										value: settings.libretranslate_url || '',
+										onChange: (libretranslate_url) => setSettings({ ...settings, libretranslate_url }),
+									}),
+									el(ToggleControl, {
+										label: 'Eliminar tablas y datos al desinstalar el plugin',
+										checked: Boolean(settings.delete_data_on_uninstall),
+										onChange: (delete_data_on_uninstall) => setSettings({ ...settings, delete_data_on_uninstall }),
+									}),
+									el(Button, { variant: 'primary', onClick: () => saveSettings(settings) }, 'Guardar opciones avanzadas')
 								)
 							)
 						);
 					}
 
+					// Guía de Uso y Autor
 					return el(
-						Card,
-						{ className: 'twp-card' },
-						el(CardHeader, null, el('h2', null, 'Caché y Rendimiento')),
+						'div',
+						{ className: 'twp-grid-two' },
 						el(
-							CardBody,
-							null,
+							Card,
+							{ className: 'twp-card' },
 							el(
-								'div',
-								{ className: 'twp-stats-grid' },
-								el('div', { className: 'twp-stat-box' }, el('span', { className: 'twp-stat-value' }, String(stats.total || 0)), el('span', { className: 'twp-stat-label' }, 'Cadenas en MySQL')),
-								el('div', { className: 'twp-stat-box' }, el('span', { className: 'twp-stat-value' }, String(stats.locked || 0)), el('span', { className: 'twp-stat-label' }, 'Bloqueadas'))
-							),
-							el(Button, { variant: 'secondary', isDestructive: true, onClick: flushCache }, 'Purgar caché')
+								CardBody,
+								null,
+								el('h2', { className: 'twp-card-title' }, 'Guía Rápida de Uso'),
+								el(
+									'div',
+									{ className: 'twp-steps' },
+									[
+										['1', 'Activa idiomas y banderas', 'En Idiomas y Banderas elige tus idiomas (Inglés, Italiano, Portugués, Japonés, etc.) y la bandera de país (Perú por defecto para Español).'],
+										['2', 'Coloca el selector en tu web', 'Inserta [traducewp_switcher], [traducewp_switcher style="floating"] o [traducewp_switcher style="inline"] en tu menú, Elementor, Divi o Gutenberg.'],
+										['3', 'Personaliza el diseño del botón', 'Usa Estilo del Botón para ajustar colores, ícono, tamaño, tipografía y texto con vista previa en vivo.'],
+										['4', 'Mantén TraduceWP actualizado', 'En Plugins pulsa «Buscar actualizaciones» junto a TraduceWP para instalar nuevas mejoras en 1 clic.'],
+									].map(([num, title, desc]) =>
+										el(
+											'div',
+											{ key: num, className: 'twp-step' },
+											el('span', { className: 'twp-step__num' }, num),
+											el('div', null, el('strong', null, title), el('p', null, desc))
+										)
+									)
+								)
+							)
+						),
+						el(
+							Card,
+							{ className: 'twp-card twp-author-card' },
+							el(
+								CardBody,
+								null,
+								el(
+									'div',
+									{ className: 'twp-author-hero' },
+									adminData.iconUrl && el('img', { src: adminData.iconUrl, alt: 'TraduceWP', width: 56, height: 56, className: 'twp-author-avatar' }),
+									el(
+										'div',
+										null,
+										el('span', { className: 'twp-pill' }, 'Autor del Plugin'),
+										el('h2', { className: 'twp-author-name' }, 'Abel Daza (AbelDM)'),
+										el('p', { className: 'twp-author-role' }, 'Desarrollador WordPress & Arquitecto Web')
+									)
+								),
+								el(
+									'p',
+									{ className: 'twp-author-bio' },
+									'TraduceWP nació para ofrecer traducción multilingüe instantánea, completa y 100% libre de API Keys de pago, combinando velocidad extrema con diseño adaptable a cualquier tema de WordPress.'
+								),
+								el(
+									'div',
+									{ className: 'twp-author-meta' },
+									el('div', null, el('span', null, 'Versión'), el('strong', null, `v${adminData.version || '1.3.0'}`)),
+									el('div', null, el('span', null, 'Licencia'), el('strong', null, 'GPL-2.0+')),
+									el('div', null, el('span', null, 'Requisitos'), el('strong', null, 'WP 6.5+ · PHP 8.2+'))
+								),
+								el(
+									'div',
+									{ className: 'twp-author-links' },
+									el('a', { className: 'button button-primary', href: 'https://github.com/AbelDM/TraduceWP', target: '_blank', rel: 'noopener noreferrer' }, 'Repositorio en GitHub'),
+									el('a', { className: 'button button-secondary', href: 'https://github.com/AbelDM', target: '_blank', rel: 'noopener noreferrer' }, 'Perfil de AbelDM')
+								)
+							)
 						)
 					);
 				}

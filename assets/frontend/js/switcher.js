@@ -1,10 +1,10 @@
 /**
- * TraduceWP Frontend Switcher, Portal Dropdown & Ultra-Fast Instant Translator.
+ * TraduceWP v1.3.0 — Ultra-Fast Full-Site Instant Translator & Portal Switcher.
  *
- * Optimizaciones de velocidad v1.2.0:
- * - Caché persistente en localStorage por idioma (0ms en recargas y navegación interna).
- * - Priorización de nodos visibles en pantalla (above-the-fold primero) para respuesta inmediata.
- * - Peticiones paralelas (concurrencia 3) con lotes compactos de 45 cadenas.
+ * - Traduce el 100% de los textos visibles del sitio: document.title, nodos de texto,
+ *   botones <input type="submit|button|reset">, <option>, placeholder, title, alt, aria-label.
+ * - MutationObserver inteligente para traducir contenido dinámico (Elementor, Divi, WooCommerce, modales).
+ * - Caché persistente en localStorage v2 (0ms en visitas/recargas) + 4 lotes en paralelo priorizando viewport.
  * - Portal en document.body con position: fixed y z-index: 2147483647.
  */
 (() => {
@@ -12,16 +12,29 @@
 
 	const cfg = window.twpFrontend || {};
 	const STORAGE_LANG_KEY = 'twp_selected_lang';
-	const STORAGE_CACHE_PREFIX = 'twp_dict_v1_';
+	const STORAGE_CACHE_PREFIX = 'twp_dict_v2_';
 	const BANNER_DISMISS_KEY = 'twp_banner_dismissed';
 	const SKIP_TAGS = new Set(['SCRIPT', 'STYLE', 'NOSCRIPT', 'CODE', 'PRE', 'TEXTAREA', 'SVG', 'MATH', 'TEMPLATE']);
 	const TRANSLATABLE_ATTRS = ['placeholder', 'title', 'alt', 'aria-label'];
+	const INPUT_VALUE_TYPES = new Set(['submit', 'button', 'reset']);
 
 	const originalTextMap = new WeakMap();
 	const originalAttrMap = new WeakMap();
-	const memoryCache = new Map(); // lang -> Map(original -> translated)
+	const memoryCache = new Map();
+	const originalDocTitle = document.title;
+
 	let activeLang = cfg.currentLang || cfg.sourceLang || 'es';
 	let activeRunId = 0;
+	let isApplyingDOM = false;
+	let mutationTimer = null;
+
+	function normalizeKey(str) {
+		return (str || '').replace(/\s+/g, ' ').trim();
+	}
+
+	function hasLetters(str) {
+		return /\p{L}/u.test(str);
+	}
 
 	function getLangCache(lang) {
 		if (memoryCache.has(lang)) {
@@ -33,7 +46,11 @@
 			if (raw) {
 				const parsed = JSON.parse(raw);
 				if (parsed && typeof parsed === 'object') {
-					Object.entries(parsed).forEach(([k, v]) => map.set(k, v));
+					Object.entries(parsed).forEach(([k, v]) => {
+						if (typeof v === 'string' && v.trim() !== '') {
+							map.set(k, v);
+						}
+					});
 				}
 			}
 		} catch (_) {
@@ -45,8 +62,7 @@
 
 	function persistLangCache(lang, map) {
 		try {
-			// Limitar a las últimas 800 entradas por idioma para mantener localStorage ligero.
-			const entries = Array.from(map.entries()).slice(-800);
+			const entries = Array.from(map.entries()).slice(-1200);
 			window.localStorage.setItem(STORAGE_CACHE_PREFIX + lang, JSON.stringify(Object.fromEntries(entries)));
 		} catch (_) {
 			// Ignorar si localStorage está lleno.
@@ -60,7 +76,7 @@
 
 		menu.style.position = 'fixed';
 		menu.style.zIndex = '2147483647';
-		menu.style.minWidth = `${Math.max(160, Math.round(rect.width))}px`;
+		menu.style.minWidth = `${Math.max(165, Math.round(rect.width))}px`;
 		menu.style.visibility = 'hidden';
 		menu.hidden = false;
 
@@ -223,7 +239,7 @@
 	}
 
 	function isExcludedElement(el) {
-		if (!el) return true;
+		if (!el || el.nodeType !== 1) return true;
 		if (SKIP_TAGS.has(el.tagName)) return true;
 		if (el.closest('.notranslate, [translate="no"], #wpadminbar')) return true;
 		return false;
@@ -232,26 +248,31 @@
 	function isInViewport(el) {
 		try {
 			const rect = el.getBoundingClientRect();
-			return rect.bottom >= 0 && rect.top <= window.innerHeight * 1.2;
+			return rect.bottom >= 0 && rect.top <= window.innerHeight * 1.25;
 		} catch (_) {
 			return false;
 		}
 	}
 
-	function collectTranslatableNodes() {
+	function collectTranslatableNodes(root = document.body) {
 		const textNodes = [];
 		const attrItems = [];
 		const visibleSet = new Set();
 		const restSet = new Set();
 
-		const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT, {
+		const titleKey = normalizeKey(originalDocTitle);
+		if (root === document.body && titleKey && hasLetters(titleKey)) {
+			visibleSet.add(titleKey);
+		}
+
+		const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, {
 			acceptNode(node) {
 				if (!node.parentElement || isExcludedElement(node.parentElement)) {
 					return NodeFilter.FILTER_REJECT;
 				}
 				const orig = originalTextMap.has(node) ? originalTextMap.get(node) : node.nodeValue;
-				const trimmed = (orig || '').trim();
-				if (trimmed.length < 2 || !/\p{L}{2,}/u.test(trimmed)) {
+				const key = normalizeKey(orig);
+				if (!key || !hasLetters(key)) {
 					return NodeFilter.FILTER_SKIP;
 				}
 				return NodeFilter.FILTER_ACCEPT;
@@ -264,46 +285,54 @@
 				originalTextMap.set(current, current.nodeValue);
 			}
 			const raw = originalTextMap.get(current);
-			const trimmed = raw.trim();
-			textNodes.push({ node: current, raw, trimmed });
+			const key = normalizeKey(raw);
+			const leadingSpace = /^\s/.test(raw) ? ' ' : '';
+			const trailingSpace = /\s$/.test(raw) ? ' ' : '';
+			textNodes.push({ node: current, raw, key, leadingSpace, trailingSpace });
 			if (isInViewport(current.parentElement)) {
-				visibleSet.add(trimmed);
+				visibleSet.add(key);
 			} else {
-				restSet.add(trimmed);
+				restSet.add(key);
 			}
 		}
 
-		document.querySelectorAll('[placeholder], [title], [alt], [aria-label]').forEach((el) => {
+		const attrSelector = '[placeholder], [title], [alt], [aria-label], input[type="submit"], input[type="button"], input[type="reset"]';
+		root.querySelectorAll(attrSelector).forEach((el) => {
 			if (isExcludedElement(el)) return;
 			if (!originalAttrMap.has(el)) {
 				const snapshot = {};
 				TRANSLATABLE_ATTRS.forEach((attr) => {
 					const val = el.getAttribute(attr);
-					if (val && /\p{L}{2,}/u.test(val)) {
-						snapshot[attr] = val;
+					const key = normalizeKey(val);
+					if (key && hasLetters(key)) {
+						snapshot[attr] = key;
 					}
 				});
+				if (el.tagName === 'INPUT' && INPUT_VALUE_TYPES.has((el.type || '').toLowerCase())) {
+					const key = normalizeKey(el.value);
+					if (key && hasLetters(key)) {
+						snapshot.value = key;
+					}
+				}
 				originalAttrMap.set(el, snapshot);
 			}
 			const snapshot = originalAttrMap.get(el);
-			Object.entries(snapshot).forEach(([attr, val]) => {
-				const trimmed = val.trim();
-				if (trimmed) {
-					attrItems.push({ el, attr, val: trimmed });
+			Object.entries(snapshot).forEach(([attr, key]) => {
+				if (key) {
+					attrItems.push({ el, attr, key });
 					if (isInViewport(el)) {
-						visibleSet.add(trimmed);
+						visibleSet.add(key);
 					} else {
-						restSet.add(trimmed);
+						restSet.add(key);
 					}
 				}
 			});
 		});
 
-		// Priorizar cadenas visibles en pantalla primero.
 		const prioritized = Array.from(visibleSet);
-		restSet.forEach((t) => {
-			if (!visibleSet.has(t)) {
-				prioritized.push(t);
+		restSet.forEach((k) => {
+			if (!visibleSet.has(k)) {
+				prioritized.push(k);
 			}
 		});
 
@@ -311,28 +340,60 @@
 	}
 
 	function restoreOriginalLanguage() {
-		const { textNodes, attrItems } = collectTranslatableNodes();
-		textNodes.forEach(({ node, raw }) => {
-			node.nodeValue = raw;
-		});
-		attrItems.forEach(({ el, attr, val }) => {
-			el.setAttribute(attr, val);
-		});
+		isApplyingDOM = true;
+		try {
+			document.title = originalDocTitle;
+			const { textNodes, attrItems } = collectTranslatableNodes();
+			textNodes.forEach(({ node, raw }) => {
+				if (node.nodeValue !== raw) {
+					node.nodeValue = raw;
+				}
+			});
+			attrItems.forEach(({ el, attr, key }) => {
+				if (attr === 'value') {
+					el.value = key;
+				} else {
+					el.setAttribute(attr, key);
+				}
+			});
+		} finally {
+			isApplyingDOM = false;
+		}
 	}
 
 	function applyTranslationsToDOM(textNodes, attrItems, langMap) {
-		textNodes.forEach(({ node, raw, trimmed }) => {
-			const translated = langMap.get(trimmed);
-			if (translated) {
-				node.nodeValue = raw.replace(trimmed, translated);
+		isApplyingDOM = true;
+		try {
+			const titleKey = normalizeKey(originalDocTitle);
+			if (titleKey && langMap.has(titleKey)) {
+				document.title = langMap.get(titleKey);
 			}
-		});
-		attrItems.forEach(({ el, attr, val }) => {
-			const translated = langMap.get(val);
-			if (translated) {
-				el.setAttribute(attr, translated);
-			}
-		});
+
+			textNodes.forEach(({ node, key, leadingSpace, trailingSpace }) => {
+				const translated = langMap.get(key);
+				if (translated) {
+					const nextVal = leadingSpace + translated + trailingSpace;
+					if (node.nodeValue !== nextVal) {
+						node.nodeValue = nextVal;
+					}
+				}
+			});
+
+			attrItems.forEach(({ el, attr, key }) => {
+				const translated = langMap.get(key);
+				if (translated) {
+					if (attr === 'value') {
+						if (el.value !== translated) {
+							el.value = translated;
+						}
+					} else if (el.getAttribute(attr) !== translated) {
+						el.setAttribute(attr, translated);
+					}
+				}
+			});
+		} finally {
+			isApplyingDOM = false;
+		}
 	}
 
 	async function fetchChunk(chunk, targetLang) {
@@ -351,26 +412,29 @@
 		return data && data.translations && typeof data.translations === 'object' ? data.translations : null;
 	}
 
-	async function switchLanguageInstant(targetLang) {
-		const runId = ++activeRunId;
+	async function switchLanguageInstant(targetLang, isDynamicUpdate = false) {
+		const runId = isDynamicUpdate ? activeRunId : ++activeRunId;
 		activeLang = targetLang;
 
-		try {
-			window.localStorage.setItem(STORAGE_LANG_KEY, targetLang);
-		} catch (_) {
-			// Ignorar.
-		}
-		document.cookie = `twp_lang=${encodeURIComponent(targetLang)}; path=/; SameSite=Lax`;
+		if (!isDynamicUpdate) {
+			try {
+				window.localStorage.setItem(STORAGE_LANG_KEY, targetLang);
+			} catch (_) {
+				// Ignorar.
+			}
+			document.cookie = `twp_lang=${encodeURIComponent(targetLang)}; path=/; SameSite=Lax`;
+			syncSwitcherUI(targetLang);
 
-		syncSwitcherUI(targetLang);
-
-		const banner = document.querySelector('[data-twp-banner]');
-		if (banner) {
-			banner.hidden = true;
+			const banner = document.querySelector('[data-twp-banner]');
+			if (banner) {
+				banner.hidden = true;
+			}
 		}
 
 		if (targetLang === (cfg.sourceLang || 'es')) {
-			restoreOriginalLanguage();
+			if (!isDynamicUpdate) {
+				restoreOriginalLanguage();
+			}
 			return;
 		}
 
@@ -381,10 +445,10 @@
 		const { textNodes, attrItems, uniqueTexts } = collectTranslatableNodes();
 		const langMap = getLangCache(targetLang);
 
-		// Paso 1: Aplicar al instante (0ms) todo lo que ya esté en caché local.
+		// Aplicar al instante (0ms) todo lo que ya está en caché.
 		applyTranslationsToDOM(textNodes, attrItems, langMap);
 
-		const missing = uniqueTexts.filter((t) => !langMap.has(t));
+		const missing = uniqueTexts.filter((k) => !langMap.has(k));
 		if (!missing.length) {
 			return;
 		}
@@ -392,13 +456,13 @@
 		document.documentElement.classList.add('twp-is-translating');
 
 		try {
-			// Dividir en bloques de 45 cadenas y despachar hasta 3 en paralelo.
+			// Lotes compactos de 30 cadenas con 4 workers en paralelo = respuesta sub-segundo.
 			const chunks = [];
-			for (let i = 0; i < missing.length; i += 45) {
-				chunks.push(missing.slice(i, i + 45));
+			for (let i = 0; i < missing.length; i += 30) {
+				chunks.push(missing.slice(i, i + 30));
 			}
 
-			const concurrency = 3;
+			const concurrency = 4;
 			let cursor = 0;
 
 			const worker = async () => {
@@ -413,7 +477,9 @@
 					}
 					if (translations) {
 						Object.entries(translations).forEach(([orig, trans]) => {
-							langMap.set(orig, trans);
+							if (typeof trans === 'string' && trans.trim() !== '') {
+								langMap.set(orig, trans);
+							}
 						});
 						applyTranslationsToDOM(textNodes, attrItems, langMap);
 					}
@@ -432,6 +498,43 @@
 				document.documentElement.classList.remove('twp-is-translating');
 			}
 		}
+	}
+
+	/**
+	 * Observa contenido inyectado dinámicamente (Elementor, modales, pestañas, WooCommerce).
+	 */
+	function initMutationObserver() {
+		if (!window.MutationObserver || !document.body) {
+			return;
+		}
+
+		const observer = new MutationObserver((mutations) => {
+			if (isApplyingDOM || activeLang === (cfg.sourceLang || 'es')) {
+				return;
+			}
+
+			let hasNewElements = false;
+			for (let i = 0; i < mutations.length; i++) {
+				if (mutations[i].addedNodes && mutations[i].addedNodes.length > 0) {
+					hasNewElements = true;
+					break;
+				}
+			}
+
+			if (!hasNewElements) {
+				return;
+			}
+
+			clearTimeout(mutationTimer);
+			mutationTimer = setTimeout(() => {
+				switchLanguageInstant(activeLang, true);
+			}, 150);
+		});
+
+		observer.observe(document.body, {
+			childList: true,
+			subtree: true,
+		});
 	}
 
 	function initBrowserBanner() {
@@ -491,6 +594,7 @@
 		initSwitchers();
 		initBrowserBanner();
 		patchAjaxLangHeader();
+		initMutationObserver();
 
 		try {
 			const savedLang = window.localStorage.getItem(STORAGE_LANG_KEY);

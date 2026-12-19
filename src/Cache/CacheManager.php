@@ -259,25 +259,40 @@ final class CacheManager {
 	}
 
 	/**
-	 * Vacía toda la caché HTML de Nivel 3 y limpia la memoria local.
+	 * Vacía toda la caché HTML de Nivel 3, memoria local y (opcionalmente) traducciones no bloqueadas en Nivel 2.
 	 *
-	 * @param string|null $target_lang Opcional: purgar solo un idioma.
+	 * @param string|null $target_lang       Opcional: purgar solo un idioma.
+	 * @param bool        $include_level2    True para purgar también traducciones automáticas en MySQL.
 	 * @return void
 	 */
-	public function flush_html_cache( ?string $target_lang = null ): void {
+	public function flush_html_cache( ?string $target_lang = null, bool $include_level2 = false ): void {
 		global $wpdb;
 
 		$table              = Schema::table( 'html_cache' );
+		$trans_table        = Schema::table( 'translations' );
 		$this->memory_cache = array();
 
 		if ( null !== $target_lang && '' !== $target_lang ) {
-			// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
-			$wpdb->delete( $table, array( 'target_lang' => sanitize_key( $target_lang ) ), array( '%s' ) );
+			$clean_lang = sanitize_key( $target_lang );
+			// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
+			$wpdb->delete( $table, array( 'target_lang' => $clean_lang ), array( '%s' ) );
+
+			if ( $include_level2 ) {
+				// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
+				$wpdb->query(
+					$wpdb->prepare( "DELETE FROM {$trans_table} WHERE target_lang = %s AND is_locked = 0", $clean_lang )
+				);
+			}
 			return;
 		}
 
 		// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
 		$wpdb->query( "TRUNCATE TABLE {$table}" );
+
+		if ( $include_level2 ) {
+			// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
+			$wpdb->query( "DELETE FROM {$trans_table} WHERE is_locked = 0" );
+		}
 	}
 
 	/**

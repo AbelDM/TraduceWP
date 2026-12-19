@@ -122,9 +122,9 @@ final class HtmlProcessor {
 		$unique_map  = array();
 
 		foreach ( $strings as $str ) {
-			$trimmed = trim( (string) $str );
-			if ( '' !== $trimmed && $this->is_translatable_text( $trimmed ) ) {
-				$unique_map[ $trimmed ] = $trimmed;
+			$normalized = (string) preg_replace( '/\s+/u', ' ', trim( (string) $str ) );
+			if ( '' !== $normalized && $this->is_translatable_text( $normalized ) ) {
+				$unique_map[ $normalized ] = $normalized;
 			}
 		}
 
@@ -262,10 +262,14 @@ final class HtmlProcessor {
 				$new_translations = array();
 
 				foreach ( $miss_keys as $pos => $orig_idx ) {
-					$translated_val                = $restored[ $pos ] ?? $miss_values[ $pos ];
-					$hits[ $orig_idx ]             = $translated_val;
-					$new_originals[ $orig_idx ]    = $miss_values[ $pos ];
-					$new_translations[ $orig_idx ] = $translated_val;
+					$translated_val = $restored[ $pos ] ?? $miss_values[ $pos ];
+					$hits[ $orig_idx ] = $translated_val;
+
+					// Solo persistir en caché si la traducción es válida y no vacía.
+					if ( '' !== trim( $translated_val ) ) {
+						$new_originals[ $orig_idx ]    = $miss_values[ $pos ];
+						$new_translations[ $orig_idx ] = $translated_val;
+					}
 				}
 
 				$this->cache->store_batch(
@@ -300,6 +304,6 @@ final class HtmlProcessor {
 	private function is_translatable_text( string $text ): bool {
 		$decoded = html_entity_decode( $text, ENT_QUOTES | ENT_HTML5, 'UTF-8' );
 
-		return (bool) preg_match( '/\p{L}{2,}/u', $decoded );
+		return (bool) preg_match( '/\p{L}/u', $decoded );
 	}
 }

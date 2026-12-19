@@ -3,8 +3,8 @@ import { TabPanel, Notice, Spinner } from '@wordpress/components';
 import apiFetch from '@wordpress/api-fetch';
 import LanguageSettings from './components/LanguageSettings';
 import ButtonCustomizer from './components/ButtonCustomizer';
-import GlossaryManager from './components/GlossaryManager';
 import CacheDashboard from './components/CacheDashboard';
+import GuideAndAuthor from './components/GuideAndAuthor';
 
 const adminData = window.twpAdminData || {};
 
@@ -14,20 +14,18 @@ if (adminData.nonce) {
 
 function App() {
 	const [settings, setSettings] = useState(adminData.settings || null);
-	const [glossary, setGlossary] = useState([]);
 	const [cacheStats, setCacheStats] = useState({ total: 0, locked: 0, by_lang: {} });
 	const [loading, setLoading] = useState(true);
 	const [notice, setNotice] = useState(null);
+	const [copied, setCopied] = useState(false);
 
 	useEffect(() => {
 		Promise.all([
 			apiFetch({ path: '/traducewp/v1/settings' }),
-			apiFetch({ path: '/traducewp/v1/glossary' }),
 			apiFetch({ path: '/traducewp/v1/cache/stats' }),
 		])
-			.then(([sRes, gRes, stRes]) => {
+			.then(([sRes, stRes]) => {
 				setSettings(sRes.settings);
-				setGlossary(gRes.items || []);
 				setCacheStats(stRes.stats || { total: 0, locked: 0, by_lang: {} });
 			})
 			.catch((err) => {
@@ -35,6 +33,14 @@ function App() {
 			})
 			.finally(() => setLoading(false));
 	}, []);
+
+	const copyShortcode = () => {
+		if (navigator.clipboard) {
+			navigator.clipboard.writeText('[traducewp_switcher]');
+			setCopied(true);
+			setTimeout(() => setCopied(false), 1800);
+		}
+	};
 
 	const saveSettings = async (updated) => {
 		setNotice(null);
@@ -51,35 +57,6 @@ function App() {
 		}
 	};
 
-	const addGlossaryRule = async (rule) => {
-		setNotice(null);
-		try {
-			const res = await apiFetch({
-				path: '/traducewp/v1/glossary',
-				method: 'POST',
-				data: rule,
-			});
-			setGlossary(res.items || []);
-			setNotice({ status: 'success', message: 'Regla añadida al glosario.' });
-		} catch (err) {
-			setNotice({ status: 'error', message: err.message || 'Error al crear la regla.' });
-		}
-	};
-
-	const deleteGlossaryRule = async (id) => {
-		setNotice(null);
-		try {
-			const res = await apiFetch({
-				path: `/traducewp/v1/glossary/${id}`,
-				method: 'DELETE',
-			});
-			setGlossary(res.items || []);
-			setNotice({ status: 'success', message: 'Regla eliminada.' });
-		} catch (err) {
-			setNotice({ status: 'error', message: err.message || 'No se pudo eliminar la regla.' });
-		}
-	};
-
 	const flushCache = async (lang = '') => {
 		setNotice(null);
 		try {
@@ -88,7 +65,9 @@ function App() {
 				method: 'POST',
 				data: { lang },
 			});
-			setNotice({ status: 'success', message: 'Caché purgada correctamente.' });
+			const stRes = await apiFetch({ path: '/traducewp/v1/cache/stats' });
+			setCacheStats(stRes.stats || { total: 0, locked: 0, by_lang: {} });
+			setNotice({ status: 'success', message: 'Caché del servidor purgada correctamente.' });
 		} catch (err) {
 			setNotice({ status: 'error', message: err.message || 'Error al vaciar la caché.' });
 		}
@@ -106,11 +85,17 @@ function App() {
 		<div className="twp-admin-wrap">
 			<header className="twp-admin-header">
 				<div className="twp-admin-brand">
-					{adminData.iconUrl && <img src={adminData.iconUrl} alt="TraduceWP" width="44" height="44" className="twp-admin-logo" />}
+					{adminData.iconUrl && <img src={adminData.iconUrl} alt="TraduceWP" width="46" height="46" className="twp-admin-logo" />}
 					<div>
-						<h1>TraduceWP <span className="twp-badge">v{adminData.version || '1.2.0'}</span></h1>
-						<p>Traducción instantánea Open Source · Sin recargar página · Shortcode <code>[traducewp_switcher]</code></p>
+						<h1>TraduceWP <span className="twp-badge">v{adminData.version || '1.3.0'}</span></h1>
+						<p>Traducción instantánea Open Source · Sin recargar página · Sin API Keys</p>
 					</div>
+				</div>
+				<div className="twp-shortcode-box">
+					<code>[traducewp_switcher]</code>
+					<button type="button" className="twp-copy-btn" onClick={copyShortcode}>
+						{copied ? 'Copiado' : 'Copiar'}
+					</button>
 				</div>
 			</header>
 
@@ -126,8 +111,8 @@ function App() {
 				tabs={[
 					{ name: 'languages', title: 'Idiomas y Banderas' },
 					{ name: 'button', title: 'Estilo del Botón' },
-					{ name: 'glossary', title: 'Glosario y Exclusiones' },
-					{ name: 'cache', title: 'Caché y Rendimiento' },
+					{ name: 'cache', title: 'Caché y Velocidad' },
+					{ name: 'guide', title: 'Guía de Uso y Autor' },
 				]}
 			>
 				{(tab) => {
@@ -149,22 +134,20 @@ function App() {
 							/>
 						);
 					}
-					if (tab.name === 'glossary') {
+					if (tab.name === 'cache') {
 						return (
-							<GlossaryManager
-								items={glossary}
-								languages={adminData.languages || {}}
-								onAdd={addGlossaryRule}
-								onDelete={deleteGlossaryRule}
+							<CacheDashboard
+								settings={settings}
+								stats={cacheStats}
+								onSaveSettings={saveSettings}
+								onFlush={flushCache}
 							/>
 						);
 					}
 					return (
-						<CacheDashboard
-							settings={settings}
-							stats={cacheStats}
-							onSaveSettings={saveSettings}
-							onFlush={flushCache}
+						<GuideAndAuthor
+							version={adminData.version || '1.3.0'}
+							iconUrl={adminData.iconUrl || ''}
 						/>
 					);
 				}}

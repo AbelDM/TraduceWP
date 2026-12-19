@@ -1,14 +1,22 @@
+/* TraduceWP v1.3.0 — Modern, Creative & Compact Admin UI */
 .twp-admin-wrap {
-	max-width: 1120px;
-	margin-top: 16px;
+	max-width: 1040px;
+	margin: 14px auto 32px;
+	font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
 }
 
 .twp-admin-header {
-	background: #fff;
-	border: 1px solid #dcdcde;
-	border-radius: 10px;
-	padding: 20px 24px;
-	margin-bottom: 18px;
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	flex-wrap: wrap;
+	gap: 16px;
+	background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 58%, #4338ca 100%);
+	color: #f8fafc;
+	border-radius: 14px;
+	padding: 18px 24px;
+	margin-bottom: 16px;
+	box-shadow: 0 10px 28px rgba(30, 58, 138, 0.22);
 }
 
 .twp-admin-brand {
@@ -18,53 +26,139 @@
 }
 
 .twp-admin-logo {
-	border-radius: 10px;
+	border-radius: 12px;
+	box-shadow: 0 4px 14px rgba(0, 0, 0, 0.25);
 	flex-shrink: 0;
 }
 
 .twp-admin-header h1 {
-	margin: 0 0 4px;
-	font-size: 24px;
+	margin: 0 0 3px;
+	font-size: 21px;
+	font-weight: 700;
+	color: #fff;
 	display: flex;
 	align-items: center;
-	gap: 10px;
+	gap: 8px;
 }
 
 .twp-admin-header p {
 	margin: 0;
-	color: #4b5563;
+	font-size: 13px;
+	color: #cbd5e1;
 }
 
 .twp-badge {
-	background: #eff6ff;
-	color: #1d4ed8;
-	font-size: 12px;
-	padding: 3px 8px;
+	background: rgba(255, 255, 255, 0.16);
+	color: #fff;
+	font-size: 11px;
+	padding: 2px 9px;
 	border-radius: 999px;
 	font-weight: 600;
+	border: 1px solid rgba(255, 255, 255, 0.22);
+}
+
+.twp-shortcode-box {
+	display: inline-flex;
+	align-items: center;
+	gap: 8px;
+	background: rgba(15, 23, 42, 0.45);
+	border: 1px solid rgba(255, 255, 255, 0.2);
+	padding: 6px 10px;
+	border-radius: 9px;
+}
+
+.twp-shortcode-box code {
+	background: transparent;
+	color: #e0e7ff;
+	font-size: 12px;
+	padding: 0;
+}
+
+.twp-copy-btn {
+	background: #3b82f6;
+	color: #fff;
+	border: none;
+	border-radius: 6px;
+	padding: 4px 10px;
+	font-size: 12px;
+	font-weight: 600;
+	cursor: pointer;
+	transition: background 0.15s ease;
+}
+
+.twp-copy-btn:hover {
+	background: #2563eb;
+}
+
+/* Modern compact tabs */
+.twp-admin-tabs .components-tab-panel__tabs {
+	display: flex;
+	gap: 6px;
+	background: #fff;
+	padding: 6px;
+	border-radius: 12px;
+	border: 1px solid #e2e8f0;
+	box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04);
+	margin-bottom: 14px;
+}
+
+.twp-admin-tabs .components-tab-panel__tabs-item {
+	border-radius: 8px;
+	font-weight: 600;
+	font-size: 13px;
+	color: #475569;
+	height: 36px;
+	padding: 0 14px;
+	transition: all 0.15s ease;
+}
+
+.twp-admin-tabs .components-tab-panel__tabs-item.is-active {
+	background: #eff6ff;
+	color: #1d4ed8;
+	box-shadow: none;
+}
+
+.twp-admin-tabs .components-tab-panel__tabs-item.is-active::after {
+	display: none;
 }
 
 .twp-card {
-	margin-top: 16px;
-	border-radius: 10px;
+	border-radius: 12px !important;
+	border: 1px solid #e2e8f0 !important;
+	box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04) !important;
+}
+
+.twp-card-title {
+	margin: 0 0 14px;
+	font-size: 16px;
+	font-weight: 700;
+	color: #0f172a;
 }
 
 .twp-grid-two {
 	display: grid;
-	grid-template-columns: repeat(auto-fit, minmax(360px, 1fr));
-	gap: 20px;
+	grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+	gap: 16px;
 }
 
 .twp-checkbox-grid {
 	display: grid;
-	grid-template-columns: repeat(auto-fill, minmax(170px, 1fr));
+	grid-template-columns: repeat(auto-fill, minmax(145px, 1fr));
 	gap: 6px;
-	margin-bottom: 16px;
+	background: #f8fafc;
+	border: 1px solid #e2e8f0;
+	border-radius: 10px;
+	padding: 12px;
+	margin-bottom: 14px;
 }
 
 .twp-section-label {
-	font-weight: 600;
-	margin: 12px 0 8px;
+	font-size: 12px;
+	font-weight: 700;
+	text-transform: uppercase;
+	letter-spacing: 0.04em;
+	color: #475569;
+	margin: 14px 0 8px;
 }
 
 .twp-preview-box {
@@ -72,40 +166,41 @@
 	align-items: center;
 	justify-content: space-between;
 	flex-wrap: wrap;
-	gap: 16px;
-	padding: 20px 24px;
-	margin-bottom: 20px;
-	background: repeating-conic-gradient(#f8fafc 0% 25%, #f1f5f9 0% 50%) 50% / 16px 16px;
+	gap: 14px;
+	padding: 16px 20px;
+	margin-bottom: 16px;
+	background: repeating-conic-gradient(#f8fafc 0% 25%, #f1f5f9 0% 50%) 50% / 14px 14px;
 	border: 1px solid #e2e8f0;
 	border-radius: 10px;
 }
 
 .twp-preview-label {
+	font-size: 13px;
 	font-weight: 600;
 	color: #334155;
 }
 
 .twp-color-grid {
 	display: grid;
-	grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
-	gap: 12px;
-	margin-bottom: 18px;
+	grid-template-columns: repeat(5, minmax(72px, 1fr));
+	gap: 8px;
+	margin-bottom: 14px;
 }
 
 .twp-color-field {
 	display: flex;
 	flex-direction: column;
-	gap: 6px;
-	font-size: 12px;
+	gap: 4px;
+	font-size: 11px;
 	font-weight: 600;
-	color: #374151;
+	color: #475569;
 }
 
 .twp-color-field input[type="color"] {
 	width: 100%;
-	height: 36px;
+	height: 32px;
 	padding: 2px;
-	border: 1px solid #d1d5db;
+	border: 1px solid #cbd5e1;
 	border-radius: 6px;
 	background: #fff;
 	cursor: pointer;
@@ -115,21 +210,21 @@
 	display: grid;
 	grid-template-columns: repeat(2, 1fr);
 	gap: 12px;
-	margin-bottom: 18px;
+	margin-bottom: 16px;
 }
 
 .twp-stat-box {
-	background: #f8fafc;
-	border: 1px solid #e2e8f0;
-	border-radius: 8px;
-	padding: 16px;
+	background: linear-gradient(180deg, #f8fafc 0%, #eff6ff 100%);
+	border: 1px solid #dbeafe;
+	border-radius: 10px;
+	padding: 14px;
 	text-align: center;
 }
 
 .twp-stat-value {
 	display: block;
-	font-size: 28px;
-	font-weight: 700;
+	font-size: 26px;
+	font-weight: 800;
 	color: #1d4ed8;
 }
 
@@ -138,8 +233,134 @@
 	color: #475569;
 }
 
-.twp-table {
-	margin-top: 18px;
+/* Guide & Author */
+.twp-steps {
+	display: flex;
+	flex-direction: column;
+	gap: 12px;
+}
+
+.twp-step {
+	display: flex;
+	gap: 12px;
+	align-items: flex-start;
+	background: #f8fafc;
+	border: 1px solid #e2e8f0;
+	border-radius: 10px;
+	padding: 12px;
+}
+
+.twp-step__num {
+	width: 24px;
+	height: 24px;
+	border-radius: 999px;
+	background: #2563eb;
+	color: #fff;
+	font-size: 12px;
+	font-weight: 700;
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	flex-shrink: 0;
+}
+
+.twp-step strong {
+	display: block;
+	font-size: 13px;
+	color: #0f172a;
+	margin-bottom: 2px;
+}
+
+.twp-step p {
+	margin: 0;
+	font-size: 12.5px;
+	color: #475569;
+	line-height: 1.45;
+}
+
+.twp-code-chips {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 6px;
+	margin-top: 6px;
+}
+
+.twp-code-chips code {
+	background: #e0e7ff;
+	color: #1e3a8a;
+	padding: 2px 7px;
+	border-radius: 5px;
+	font-size: 11.5px;
+}
+
+.twp-author-hero {
+	display: flex;
+	align-items: center;
+	gap: 14px;
+	margin-bottom: 14px;
+}
+
+.twp-author-avatar {
+	border-radius: 14px;
+	box-shadow: 0 6px 16px rgba(37, 99, 235, 0.22);
+}
+
+.twp-pill {
+	display: inline-block;
+	font-size: 11px;
+	font-weight: 700;
+	padding: 2px 8px;
+	border-radius: 999px;
+	background: #dbeafe;
+	color: #1d4ed8;
+	margin-bottom: 4px;
+}
+
+.twp-author-name {
+	margin: 0;
+	font-size: 18px;
+	color: #0f172a;
+}
+
+.twp-author-role {
+	margin: 2px 0 0;
+	font-size: 12.5px;
+	color: #64748b;
+}
+
+.twp-author-bio {
+	font-size: 13px;
+	color: #334155;
+	line-height: 1.55;
+	margin: 0 0 14px;
+}
+
+.twp-author-meta {
+	display: grid;
+	grid-template-columns: repeat(3, 1fr);
+	gap: 8px;
+	background: #f8fafc;
+	border: 1px solid #e2e8f0;
+	border-radius: 10px;
+	padding: 10px 12px;
+	margin-bottom: 16px;
+}
+
+.twp-author-meta span {
+	display: block;
+	font-size: 11px;
+	color: #64748b;
+}
+
+.twp-author-meta strong {
+	font-size: 12.5px;
+	color: #0f172a;
+}
+
+.twp-author-links {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 8px;
 }
 
 .twp-admin-loading {
