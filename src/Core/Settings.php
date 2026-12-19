@@ -124,10 +124,19 @@ final class Settings {
 	public static function defaults(): array {
 		return array(
 			'source_lang'              => 'es',
-			'target_langs'             => array( 'en' ),
+			'target_langs'             => array( 'en', 'fr', 'pt' ),
+			'translation_mode'         => 'instant', // instant (sin recargar ni /en/) | seo_url (/en/ subdirectorio/subdominio).
+			'flag_variants'            => array(
+				'es' => 'pe', // Perú por defecto; configurable a es, mx, ar, co, cl.
+				'en' => 'us', // USA por defecto; configurable a gb, ca, au.
+				'pt' => 'br', // Brasil por defecto; configurable a pt.
+				'fr' => 'fr', // Francia por defecto; configurable a ca.
+				'de' => 'de', // Alemania por defecto; configurable a ch, at.
+			),
 			'url_structure'            => 'subdirectory',
 			'domain_map'               => array(),
-			'default_engine'           => 'deepl',
+			'default_engine'           => 'opensource',
+			'libretranslate_url'       => '',
 			'context_engines'          => array(),
 			'engine_models'            => array(
 				'openai'    => 'gpt-4o-mini',
@@ -144,7 +153,7 @@ final class Settings {
 			'translate_woocommerce'    => true,
 			'enable_html_cache'        => true,
 			'html_cache_ttl'           => 86400,
-			'rate_limit_rpm'           => 60,
+			'rate_limit_rpm'           => 120,
 			'delete_data_on_uninstall' => false,
 		);
 	}
@@ -159,7 +168,8 @@ final class Settings {
 		$defaults = self::defaults();
 
 		$allowed_structures = array( 'subdirectory', 'subdomain', 'domain' );
-		$allowed_engines    = array( 'deepl', 'google', 'openai', 'anthropic', 'gemini' );
+		$allowed_modes      = array( 'instant', 'seo_url' );
+		$allowed_engines    = array( 'opensource', 'deepl', 'google', 'openai', 'anthropic', 'gemini' );
 		$allowed_tones      = array( 'neutral', 'formal', 'informal', 'technical', 'commercial' );
 		$allowed_detect     = array( 'banner', 'redirect', 'off' );
 
@@ -232,6 +242,20 @@ final class Settings {
 			}
 		}
 
+		$flag_variants = $defaults['flag_variants'];
+		if ( isset( $input['flag_variants'] ) && is_array( $input['flag_variants'] ) ) {
+			foreach ( $input['flag_variants'] as $lang_code => $country_code ) {
+				$clean_lang    = strtolower( substr( sanitize_key( (string) $lang_code ), 0, 5 ) );
+				$clean_country = strtolower( substr( sanitize_key( (string) $country_code ), 0, 5 ) );
+				if ( '' !== $clean_lang && '' !== $clean_country ) {
+					$flag_variants[ $clean_lang ] = $clean_country;
+				}
+			}
+		}
+
+		$translation_mode   = sanitize_key( (string) ( $input['translation_mode'] ?? $defaults['translation_mode'] ) );
+		$libretranslate_url = esc_url_raw( trim( (string) ( $input['libretranslate_url'] ?? '' ) ) );
+
 		$url_structure  = sanitize_key( (string) ( $input['url_structure'] ?? $defaults['url_structure'] ) );
 		$default_engine = sanitize_key( (string) ( $input['default_engine'] ?? $defaults['default_engine'] ) );
 		$tone           = sanitize_key( (string) ( $input['tone'] ?? $defaults['tone'] ) );
@@ -240,9 +264,12 @@ final class Settings {
 		return array(
 			'source_lang'              => $source_lang,
 			'target_langs'             => $target_langs,
+			'translation_mode'         => in_array( $translation_mode, $allowed_modes, true ) ? $translation_mode : 'instant',
+			'flag_variants'            => $flag_variants,
 			'url_structure'            => in_array( $url_structure, $allowed_structures, true ) ? $url_structure : 'subdirectory',
 			'domain_map'               => $domain_map,
-			'default_engine'           => in_array( $default_engine, $allowed_engines, true ) ? $default_engine : 'deepl',
+			'default_engine'           => in_array( $default_engine, $allowed_engines, true ) ? $default_engine : 'opensource',
+			'libretranslate_url'       => $libretranslate_url,
 			'context_engines'          => $context_engines,
 			'engine_models'            => $engine_models,
 			'tone'                     => in_array( $tone, $allowed_tones, true ) ? $tone : 'neutral',

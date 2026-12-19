@@ -10,9 +10,20 @@ import {
 	Button,
 } from '@wordpress/components';
 
-export default function LanguageSettings({ settings, languages, onSave }) {
+export default function LanguageSettings({ settings, languages, flagOptions = {}, onSave }) {
 	const [form, setForm] = useState({ ...settings });
 	const langEntries = Object.entries(languages);
+	const activeLangs = [form.source_lang, ...(form.target_langs || [])];
+
+	const setFlagVariant = (langCode, countryCode) => {
+		setForm({
+			...form,
+			flag_variants: {
+				...(form.flag_variants || {}),
+				[langCode]: countryCode,
+			},
+		});
+	};
 
 	const toggleTarget = (code, checked) => {
 		const next = checked
@@ -57,15 +68,47 @@ export default function LanguageSettings({ settings, languages, onSave }) {
 				</div>
 
 				<SelectControl
-					label="Estructura de URLs SEO"
-					value={form.url_structure}
+					label="Modo de traducción en el frontend"
+					value={form.translation_mode || 'instant'}
 					options={[
-						{ label: 'Subdirectorios (/en/, /fr/) — Recomendado', value: 'subdirectory' },
-						{ label: 'Subdominios (en.tudominio.com)', value: 'subdomain' },
-						{ label: 'Dominios independientes', value: 'domain' },
+						{ label: 'Instantáneo (sin recargar la página ni cambiar URL /en/) — Recomendado', value: 'instant' },
+						{ label: 'URLs SEO multilingües (/en/, subdominios o dominios)', value: 'seo_url' },
 					]}
-					onChange={(url_structure) => setForm({ ...form, url_structure })}
+					onChange={(translation_mode) => setForm({ ...form, translation_mode })}
 				/>
+
+				<div className="twp-flag-variants">
+					<p className="twp-section-label">Banderas por país (personalizables)</p>
+					<div className="twp-grid-two">
+						{Object.entries(flagOptions)
+							.filter(([langCode]) => activeLangs.includes(langCode))
+							.map(([langCode, countries]) => (
+								<SelectControl
+									key={langCode}
+									label={`Bandera para ${languages[langCode] || langCode.toUpperCase()}`}
+									value={(form.flag_variants && form.flag_variants[langCode]) || Object.keys(countries)[0]}
+									options={Object.entries(countries).map(([cCode, cName]) => ({
+										label: cName,
+										value: cCode,
+									}))}
+									onChange={(countryCode) => setFlagVariant(langCode, countryCode)}
+								/>
+							))}
+					</div>
+				</div>
+
+				{form.translation_mode === 'seo_url' && (
+					<SelectControl
+						label="Estructura de URLs SEO"
+						value={form.url_structure}
+						options={[
+							{ label: 'Subdirectorios (/en/, /fr/) — Recomendado', value: 'subdirectory' },
+							{ label: 'Subdominios (en.tudominio.com)', value: 'subdomain' },
+							{ label: 'Dominios independientes', value: 'domain' },
+						]}
+						onChange={(url_structure) => setForm({ ...form, url_structure })}
+					/>
+				)}
 
 				<SelectControl
 					label="Detección de idioma del navegador (Accept-Language)"

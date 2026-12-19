@@ -27,6 +27,7 @@
 	}
 
 	const PROVIDERS = [
+		{ id: 'libretranslate', label: 'LibreTranslate API Key (opcional)' },
 		{ id: 'deepl', label: 'DeepL Pro / Free API Key' },
 		{ id: 'google', label: 'Google Cloud Translation API Key / Token' },
 		{ id: 'google_project_id', label: 'Google Cloud Project ID (v3)' },
@@ -134,13 +135,24 @@
 				},
 				(tab) => {
 					if (tab.name === 'languages') {
+						const flagOptions = adminData.flagOptions || {};
+						const activeLangs = [settings.source_lang, ...(settings.target_langs || [])];
 						return el(
 							Card,
 							{ className: 'twp-card' },
-							el(CardHeader, null, el('h2', null, 'Idiomas y SEO Internacional')),
+							el(CardHeader, null, el('h2', null, 'Idiomas, Banderas por País y Modo de Traducción')),
 							el(
 								CardBody,
 								null,
+								el(SelectControl, {
+									label: 'Modo de traducción en el frontend',
+									value: settings.translation_mode || 'instant',
+									options: [
+										{ label: 'Instantáneo (sin recargar página ni slug /en/) — Recomendado', value: 'instant' },
+										{ label: 'URLs SEO multilingües (/en/, subdominios o dominios)', value: 'seo_url' },
+									],
+									onChange: (translation_mode) => setSettings({ ...settings, translation_mode }),
+								}),
 								el(SelectControl, {
 									label: 'Idioma origen',
 									value: settings.source_lang,
@@ -166,22 +178,43 @@
 											})
 										)
 								),
-								el(SelectControl, {
-									label: 'Estructura URL SEO',
-									value: settings.url_structure,
-									options: [
-										{ label: 'Subdirectorios (/en/)', value: 'subdirectory' },
-										{ label: 'Subdominios (en.dominio.com)', value: 'subdomain' },
-										{ label: 'Dominios independientes', value: 'domain' },
-									],
-									onChange: (url_structure) => setSettings({ ...settings, url_structure }),
-								}),
+								el('p', { className: 'twp-section-label' }, 'Bandera por país para cada idioma'),
+								el(
+									'div',
+									{ className: 'twp-grid-two' },
+									Object.entries(flagOptions)
+										.filter(([langCode]) => activeLangs.includes(langCode))
+										.map(([langCode, countries]) =>
+											el(SelectControl, {
+												key: langCode,
+												label: `Bandera para ${(adminData.languages && adminData.languages[langCode]) || langCode.toUpperCase()}`,
+												value: (settings.flag_variants && settings.flag_variants[langCode]) || Object.keys(countries)[0],
+												options: Object.entries(countries).map(([cCode, cName]) => ({ label: cName, value: cCode })),
+												onChange: (countryCode) =>
+													setSettings({
+														...settings,
+														flag_variants: { ...(settings.flag_variants || {}), [langCode]: countryCode },
+													}),
+											})
+										)
+								),
+								(settings.translation_mode === 'seo_url') &&
+									el(SelectControl, {
+										label: 'Estructura URL SEO',
+										value: settings.url_structure,
+										options: [
+											{ label: 'Subdirectorios (/en/)', value: 'subdirectory' },
+											{ label: 'Subdominios (en.dominio.com)', value: 'subdomain' },
+											{ label: 'Dominios independientes', value: 'domain' },
+										],
+										onChange: (url_structure) => setSettings({ ...settings, url_structure }),
+									}),
 								el(ToggleControl, {
 									label: 'Traducir slugs y metadatos SEO',
 									checked: Boolean(settings.translate_slugs),
 									onChange: (translate_slugs) => setSettings({ ...settings, translate_slugs }),
 								}),
-								el(Button, { variant: 'primary', onClick: () => saveSettings(settings) }, 'Guardar idiomas y SEO')
+								el(Button, { variant: 'primary', onClick: () => saveSettings(settings) }, 'Guardar idiomas y banderas')
 							)
 						);
 					}
@@ -199,8 +232,9 @@
 									null,
 									el(SelectControl, {
 										label: 'Motor predeterminado',
-										value: settings.default_engine,
+										value: settings.default_engine || 'opensource',
 										options: [
+											{ label: 'Open Source Automático (LibreTranslate / MyMemory — Sin API Key)', value: 'opensource' },
 											{ label: 'DeepL Pro', value: 'deepl' },
 											{ label: 'Google Cloud Translation', value: 'google' },
 											{ label: 'OpenAI (GPT)', value: 'openai' },
@@ -209,6 +243,13 @@
 										],
 										onChange: (default_engine) => setSettings({ ...settings, default_engine }),
 									}),
+									(settings.default_engine === 'opensource' || !settings.default_engine) &&
+										el(TextControl, {
+											label: 'URL de instancia propia de LibreTranslate (opcional)',
+											placeholder: 'https://translate.terraprint.co/translate',
+											value: settings.libretranslate_url || '',
+											onChange: (libretranslate_url) => setSettings({ ...settings, libretranslate_url }),
+										}),
 									el(SelectControl, {
 										label: 'Tono de voz',
 										value: settings.tone,

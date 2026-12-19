@@ -53,6 +53,7 @@ final class Crypto {
 	 * @var string[]
 	 */
 	public const PROVIDERS = array(
+		'libretranslate',
 		'deepl',
 		'google',
 		'google_project_id',

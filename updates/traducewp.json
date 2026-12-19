@@ -1,17 +1,17 @@
 {
   "name": "TraduceWP",
   "slug": "traducewp",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "author": "<a href=\"https://github.com/AbelDM\">AbelDM</a>",
   "homepage": "https://github.com/AbelDM/TraduceWP",
-  "download_url": "https://raw.githubusercontent.com/AbelDM/wp-plugins-updates/main/traducewp/traducewp-1.0.0.zip",
+  "download_url": "https://raw.githubusercontent.com/AbelDM/wp-plugins-updates/main/traducewp/traducewp-1.1.0.zip",
   "requires": "6.5",
   "tested": "6.7",
   "requires_php": "8.2",
-  "last_updated": "2026-12-19 17:25:00",
+  "last_updated": "2026-12-19 17:45:00",
   "sections": {
-    "description": "<p>Plugin profesional de WordPress para traducción neuronal y contextual con LLMs (DeepL Pro, Google Cloud Translation v3, OpenAI GPT, Anthropic Claude y Google Gemini), caché inteligente de 3 niveles, SEO internacional nativo (hreflang, slugs traducidos, Sitemaps XML) y editor visual en tiempo real (Live Edit).</p>",
-    "installation": "<ol><li>Sube <code>traducewp-1.0.0.zip</code> desde <strong>Plugins &gt; Añadir nuevo &gt; Subir plugin</strong>.</li><li>Activa <strong>TraduceWP</strong>.</li><li>Configura tus idiomas y claves API cifradas en <strong>TraduceWP</strong>.</li></ol>",
-    "changelog": "<h4>1.0.0</h4><ul><li>Lanzamiento inicial completo (Fases 1 a 6) con arquitectura PSR-4 para PHP 8.2+ y WordPress 6.5+.</li><li>Motores neuronales y LLM: DeepL Pro, Google Cloud v3, OpenAI, Anthropic Claude y Google Gemini con tono de voz y glosarios.</li><li>Caché inteligente de 3 niveles (Object Cache/RAM, MySQL y fragmentos HTML estáticos).</li><li>SEO internacional nativo (subdirectorios, subdominios, dominios independientes, hreflang, slugs y Sitemaps XML).</li><li>Editor visual en tiempo real (Live Edit) con bloqueo manual, WooCommerce Bridge, Shortcode, bloque Gutenberg y panel React.</li></ul>"
+    "description": "<p>Plugin profesional de WordPress para traducción automática con motores Open Source (LibreTranslate / MyMemory) y LLMs/Neuronales (DeepL Pro, Google Cloud v3, OpenAI GPT, Anthropic Claude y Google Gemini), cambio de idioma instantáneo sin recarga ni slug, caché inteligente de 3 niveles, SEO internacional y editor visual en tiempo real.</p>",
+    "installation": "<ol><li>Sube <code>traducewp-1.1.0.zip</code> desde <strong>Plugins &gt; Añadir nuevo &gt; Subir plugin</strong>.</li><li>Activa <strong>TraduceWP</strong>.</li><li>Coloca el shortcode <code>[traducewp_switcher]</code> o el bloque Gutenberg y personaliza tus idiomas y banderas en <strong>TraduceWP</strong>.</li></ol>",
+    "changelog": "<h4>1.1.0</h4><ul><li><strong>Motor Open Source Automático por defecto:</strong> Traducción automática sin necesidad de API Key usando LibreTranslate (con soporte para instancia propia) y respaldo MyMemory / Lingva.</li><li><strong>Cambio instantáneo sin recargar ni slug (/en/):</strong> Al elegir un idioma en el conmutador, toda la página se traduce en vivo en el mismo lugar y recuerda el idioma sin recargar ni cambiar la URL.</li><li><strong>Menú desplegable Portal (z-index máximo):</strong> El listado de idiomas ahora se monta directamente en <code>document.body</code> con posicionamiento fijo y <code>z-index: 2147483647</code> para no quedar nunca detrás de otros botones, cabeceras o contenedores con <code>overflow: hidden</code>.</li><li><strong>Banderas configurables por país:</strong> Español usa la bandera de <strong>Perú</strong> por defecto (con opción a España, México, Argentina, Colombia y Chile); Inglés permite elegir entre <strong>USA</strong>, <strong>Gran Bretaña (UK)</strong>, Canadá y Australia; Portugués (Brasil/Portugal), Francés (Francia/Canadá) y Alemán (Alemania/Suiza/Austria).</li></ul><h4>1.0.0</h4><ul><li>Lanzamiento inicial con arquitectura PSR-4, caché de 3 niveles, SEO internacional, Live Edit y WooCommerce Bridge.</li></ul>"
   }
 }

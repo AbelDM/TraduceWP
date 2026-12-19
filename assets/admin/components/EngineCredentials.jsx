@@ -9,6 +9,7 @@ import {
 } from '@wordpress/components';
 
 const PROVIDERS = [
+	{ id: 'libretranslate', label: 'LibreTranslate API Key (opcional, solo si tu servidor la requiere)' },
 	{ id: 'deepl', label: 'DeepL Pro / Free API Key' },
 	{ id: 'google', label: 'Google Cloud Translation API Key / Token' },
 	{ id: 'google_project_id', label: 'Google Cloud Project ID (opcional para v3)' },
@@ -19,7 +20,8 @@ const PROVIDERS = [
 
 export default function EngineCredentials({ settings, credentials, onSaveSettings, onSaveCredentials }) {
 	const [engineForm, setEngineForm] = useState({
-		default_engine: settings.default_engine || 'deepl',
+		default_engine: settings.default_engine || 'opensource',
+		libretranslate_url: settings.libretranslate_url || '',
 		tone: settings.tone || 'neutral',
 		engine_models: { ...(settings.engine_models || {}) },
 	});
@@ -41,6 +43,7 @@ export default function EngineCredentials({ settings, credentials, onSaveSetting
 						label="Motor de traducción principal"
 						value={engineForm.default_engine}
 						options={[
+							{ label: 'Open Source Automático (LibreTranslate / MyMemory — Sin API Key)', value: 'opensource' },
 							{ label: 'DeepL Pro', value: 'deepl' },
 							{ label: 'Google Cloud Translation v3', value: 'google' },
 							{ label: 'OpenAI (GPT)', value: 'openai' },
@@ -49,6 +52,15 @@ export default function EngineCredentials({ settings, credentials, onSaveSetting
 						]}
 						onChange={(default_engine) => setEngineForm({ ...engineForm, default_engine })}
 					/>
+
+					{engineForm.default_engine === 'opensource' && (
+						<TextControl
+							label="URL de instancia propia de LibreTranslate (opcional)"
+							placeholder="https://translate.terraprint.co/translate"
+							value={engineForm.libretranslate_url || ''}
+							onChange={(libretranslate_url) => setEngineForm({ ...engineForm, libretranslate_url })}
+						/>
+					)}
 
 					<SelectControl
 						label="Tono de voz contextual"

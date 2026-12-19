@@ -1,6 +1,6 @@
 {
   "name": "traducewp",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "Panel de administración React/WordPress Components para TraduceWP",
   "license": "GPL-2.0-or-later",
   "scripts": {

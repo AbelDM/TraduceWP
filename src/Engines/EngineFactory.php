@@ -56,12 +56,17 @@ final class EngineFactory {
 			: array();
 
 		if ( empty( $this->instances ) ) {
+			$lt_url = is_array( $settings ) && ! empty( $settings['libretranslate_url'] )
+				? (string) $settings['libretranslate_url']
+				: '';
+
 			$this->instances = array(
-				'deepl'     => new DeepLAdapter( $this->crypto ),
-				'google'    => new GoogleTranslateAdapter( $this->crypto ),
-				'openai'    => new OpenAIAdapter( $this->crypto, (string) ( $models['openai'] ?? 'gpt-4o-mini' ) ),
-				'anthropic' => new AnthropicAdapter( $this->crypto, (string) ( $models['anthropic'] ?? 'claude-3-5-haiku-latest' ) ),
-				'gemini'    => new GeminiAdapter( $this->crypto, (string) ( $models['gemini'] ?? 'gemini-2.5-flash' ) ),
+				'opensource' => new OpenSourceAdapter( $this->crypto, $lt_url ),
+				'deepl'      => new DeepLAdapter( $this->crypto ),
+				'google'     => new GoogleTranslateAdapter( $this->crypto ),
+				'openai'     => new OpenAIAdapter( $this->crypto, (string) ( $models['openai'] ?? 'gpt-4o-mini' ) ),
+				'anthropic'  => new AnthropicAdapter( $this->crypto, (string) ( $models['anthropic'] ?? 'claude-3-5-haiku-latest' ) ),
+				'gemini'     => new GeminiAdapter( $this->crypto, (string) ( $models['gemini'] ?? 'gemini-2.5-flash' ) ),
 			);
 		}
 

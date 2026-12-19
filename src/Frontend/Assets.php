@@ -102,8 +102,11 @@ final class Assets {
 			'twp-switcher',
 			'twpFrontend',
 			array(
-				'currentLang' => $this->detector->get_current_lang(),
-				'sourceLang'  => $this->settings->get_source_lang(),
+				'currentLang'   => $this->detector->get_current_lang(),
+				'sourceLang'    => $this->settings->get_source_lang(),
+				'targetLangs'   => $this->settings->get_target_langs(),
+				'mode'          => (string) $this->settings->get( 'translation_mode', 'instant' ),
+				'batchEndpoint' => esc_url_raw( rest_url( 'traducewp/v1/translate-batch' ) ),
 			)
 		);
 

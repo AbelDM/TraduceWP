@@ -382,6 +382,34 @@ final class HtmlProcessor {
 	}
 
 	/**
+	 * Traduce directamente una lista de cadenas usando caché de 3 niveles, glosario y motor activo.
+	 *
+	 * Utilizado por el endpoint REST `/translate-batch` para traducción instantánea sin recargar página.
+	 *
+	 * @param string[] $strings     Lista de cadenas originales.
+	 * @param string   $target_lang Idioma destino.
+	 * @param string   $context     Contexto semántico.
+	 * @return array<string, string> Mapa [texto_original => texto_traducido].
+	 */
+	public function translate_strings( array $strings, string $target_lang, string $context = 'general' ): array {
+		$source_lang = $this->settings->get_source_lang();
+		$unique_map  = array();
+
+		foreach ( $strings as $str ) {
+			$trimmed = trim( (string) $str );
+			if ( '' !== $trimmed && $this->is_translatable_text( $trimmed ) ) {
+				$unique_map[ $trimmed ] = $trimmed;
+			}
+		}
+
+		if ( empty( $unique_map ) || $target_lang === $source_lang ) {
+			return $unique_map;
+		}
+
+		return $this->translate_unique_map( $unique_map, $source_lang, $target_lang, $context );
+	}
+
+	/**
 	 * Traduce un mapa de cadenas únicas pasando por Caché Nivel 1 -> Nivel 2 -> Motor + Glosario.
 	 *
 	 * @param array<string, string> $unique_map  Mapa [texto => texto].

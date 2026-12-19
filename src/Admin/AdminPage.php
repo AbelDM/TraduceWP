@@ -154,12 +154,13 @@ final class AdminPage {
 			'twp-admin-app',
 			'twpAdminData',
 			array(
-				'version'    => TWP_VERSION,
-				'restRoot'   => esc_url_raw( rest_url( 'traducewp/v1' ) ),
-				'nonce'      => wp_create_nonce( 'wp_rest' ),
-				'languages'  => SwitcherRenderer::LANGUAGE_NAMES,
-				'homeUrl'    => esc_url_raw( home_url( '/' ) ),
-				'settings'   => $this->settings->all(),
+				'version'     => TWP_VERSION,
+				'restRoot'    => esc_url_raw( rest_url( 'traducewp/v1' ) ),
+				'nonce'       => wp_create_nonce( 'wp_rest' ),
+				'languages'   => SwitcherRenderer::LANGUAGE_NAMES,
+				'flagOptions' => SwitcherRenderer::FLAG_VARIANT_OPTIONS,
+				'homeUrl'     => esc_url_raw( home_url( '/' ) ),
+				'settings'    => $this->settings->all(),
 			)
 		);
 	}

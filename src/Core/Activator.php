@@ -77,10 +77,19 @@ final class Activator {
 
 		$defaults = array(
 			'source_lang'              => $source_lang,
-			'target_langs'             => array( 'en' ),
+			'target_langs'             => array( 'en', 'fr', 'pt' ),
+			'translation_mode'         => 'instant',
+			'flag_variants'            => array(
+				'es' => 'pe',
+				'en' => 'us',
+				'pt' => 'br',
+				'fr' => 'fr',
+				'de' => 'de',
+			),
 			'url_structure'            => 'subdirectory', // subdirectory | subdomain | domain.
 			'domain_map'               => array(),
-			'default_engine'           => 'deepl',
+			'default_engine'           => 'opensource',
+			'libretranslate_url'       => '',
 			'tone'                     => 'neutral', // formal | informal | technical | commercial | neutral.
 			'browser_detect'           => true,
 			'browser_detect_mode'      => 'banner', // banner | redirect | off.
@@ -91,7 +100,7 @@ final class Activator {
 			'translate_woocommerce'    => true,
 			'enable_html_cache'        => true,
 			'html_cache_ttl'           => 86400, // 24 horas.
-			'rate_limit_rpm'           => 60,
+			'rate_limit_rpm'           => 120,
 			'delete_data_on_uninstall' => false,
 		);
 

@@ -149,6 +149,7 @@ function App() {
 							<LanguageSettings
 								settings={settings}
 								languages={adminData.languages || {}}
+								flagOptions={adminData.flagOptions || {}}
 								onSave={saveSettings}
 							/>
 						);

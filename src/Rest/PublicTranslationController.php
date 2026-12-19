@@ -67,7 +67,7 @@ final class PublicTranslationController {
 	}
 
 	/**
-	 * Registra el endpoint público de traducción de fragmentos.
+	 * Registra los endpoints públicos de traducción (fragmento HTML y lote instantáneo).
 	 *
 	 * @return void
 	 */
@@ -92,6 +92,88 @@ final class PublicTranslationController {
 				),
 			)
 		);
+
+		register_rest_route(
+			SettingsController::NAMESPACE,
+			'/translate-batch',
+			array(
+				'methods'             => \WP_REST_Server::CREATABLE,
+				'callback'            => array( $this, 'translate_batch' ),
+				'permission_callback' => '__return_true',
+				'args'                => array(
+					'texts'       => array(
+						'required' => true,
+						'type'     => 'array',
+					),
+					'target_lang' => array(
+						'required'          => true,
+						'type'              => 'string',
+						'sanitize_callback' => 'sanitize_key',
+					),
+				),
+			)
+		);
+	}
+
+	/**
+	 * Traduce un lote de cadenas en tiempo real para cambio de idioma sin recargar página ni slug.
+	 *
+	 * @param \WP_REST_Request $request Petición REST.
+	 * @return \WP_REST_Response
+	 */
+	public function translate_batch( \WP_REST_Request $request ): \WP_REST_Response {
+		$rpm   = (int) $this->settings->get( 'rate_limit_rpm', 120 );
+		$limit = $this->rate_limiter->check( 'public_translate_batch', $rpm, 60 );
+
+		if ( ! $limit['allowed'] ) {
+			$response = new \WP_REST_Response(
+				array( 'message' => __( 'Límite de peticiones excedido. Intenta de nuevo más tarde.', 'traducewp' ) ),
+				429
+			);
+			$response->header( 'X-RateLimit-Limit', (string) $limit['limit'] );
+			$response->header( 'X-RateLimit-Remaining', '0' );
+			$response->header( 'Retry-After', (string) $limit['retry_after'] );
+
+			return $response;
+		}
+
+		$target_lang = strtolower( sanitize_key( (string) $request->get_param( 'target_lang' ) ) );
+		if ( ! in_array( $target_lang, $this->settings->get_all_langs(), true ) ) {
+			return new \WP_REST_Response(
+				array( 'message' => __( 'Idioma destino no soportado.', 'traducewp' ) ),
+				422
+			);
+		}
+
+		$raw_texts = $request->get_param( 'texts' );
+		if ( ! is_array( $raw_texts ) || empty( $raw_texts ) ) {
+			return new \WP_REST_Response( array( 'translations' => array() ), 200 );
+		}
+
+		// Limitar a 150 cadenas y 2000 caracteres por cadena para evitar abuso de cuota.
+		$clean_texts = array();
+		foreach ( array_slice( $raw_texts, 0, 150 ) as $item ) {
+			if ( is_string( $item ) ) {
+				$trimmed = trim( wp_strip_all_tags( $item ) );
+				if ( '' !== $trimmed && strlen( $trimmed ) <= 2000 ) {
+					$clean_texts[] = $trimmed;
+				}
+			}
+		}
+
+		$translations = $this->processor->translate_strings( $clean_texts, $target_lang, 'general' );
+
+		$response = new \WP_REST_Response(
+			array(
+				'lang'         => $target_lang,
+				'translations' => $translations,
+			),
+			200
+		);
+		$response->header( 'X-RateLimit-Limit', (string) $limit['limit'] );
+		$response->header( 'X-RateLimit-Remaining', (string) $limit['remaining'] );
+
+		return $response;
 	}
 
 	/**
