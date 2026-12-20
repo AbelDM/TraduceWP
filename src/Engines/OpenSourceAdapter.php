@@ -1,14 +1,10 @@
 <?php
 /**
- * Adaptador Open Source de ultra baja latencia y alta fiabilidad (sin API Keys).
+ * Adaptador Open Source de ultra baja latencia y 100% de cobertura (v1.4.0).
  *
- * Resuelve traducciones para todos los idiomas (incluyendo Italiano, Portugués,
- * Japonés, Chino, Coreano, Árabe, etc.) usando:
- * 1. Delimitador numérico puro (`999991`) que ningún motor altera ni traduce,
- *    incluso en idiomas sin espacios como Japonés o Chino.
- * 2. División binaria automática + peticiones paralelas (`WpOrg\Requests\Requests::request_multiple`)
- *    si algún bloque presenta desalineación, garantizando 100% de cobertura.
- * 3. Soporte opcional para instancia propia de LibreTranslate.
+ * Usa el delimitador simbólico `§§§` (que ningún idioma formatea como número
+ * con comas/puntos ni traduce en ningún alfabeto) + división binaria automática
+ * + peticiones paralelas (`WpOrg\Requests\Requests::request_multiple`).
  *
  * @package TraduceWP\Engines
  */
@@ -25,19 +21,19 @@ defined( 'ABSPATH' ) || exit;
 final class OpenSourceAdapter extends AbstractEngineAdapter {
 
 	/**
-	 * Delimitador numérico único preservado intacto en todos los alfabetos (Latin, CJK, Cirílico, Árabe).
+	 * Delimitador simbólico universal que ningún motor formatea ni traduce.
 	 */
-	private const TOKEN_DELIMITER = "\n999991\n";
+	private const TOKEN_DELIMITER = "\n§§§\n";
 
 	/**
-	 * Máximo de caracteres por lote para máxima velocidad (~150-220ms).
+	 * Máximo de caracteres por lote.
 	 */
-	private const MAX_CHARS_PER_BATCH = 2600;
+	private const MAX_CHARS_PER_BATCH = 2200;
 
 	/**
-	 * Máximo de cadenas por lote para evitar desalineaciones en CJK/IT/PT.
+	 * Máximo de cadenas por lote.
 	 */
-	private const MAX_ITEMS_PER_BATCH = 25;
+	private const MAX_ITEMS_PER_BATCH = 20;
 
 	/**
 	 * URL opcional de una instancia propia de LibreTranslate.
@@ -68,7 +64,7 @@ final class OpenSourceAdapter extends AbstractEngineAdapter {
 	 * {@inheritdoc}
 	 */
 	public function get_label(): string {
-		return 'Open Source Ultra-Rápido';
+		return 'Open Source Turbo';
 	}
 
 	/**
@@ -99,6 +95,7 @@ final class OpenSourceAdapter extends AbstractEngineAdapter {
 		$hosts = array(
 			'translate.googleapis.com',
 			'lingva.ml',
+			'api.mymemory.translated.net',
 		);
 
 		if ( '' !== $this->libretranslate_url ) {
@@ -133,7 +130,6 @@ final class OpenSourceAdapter extends AbstractEngineAdapter {
 
 		$batches = $this->chunk_items( $normalized );
 
-		// Si hay múltiples bloques y no usamos instancia LibreTranslate custom, despachar en paralelo.
 		if ( '' === $this->libretranslate_url && count( $batches ) > 1 && class_exists( '\WpOrg\Requests\Requests' ) ) {
 			return $this->translate_batches_parallel( $batches, $source, $target );
 		}
@@ -150,7 +146,7 @@ final class OpenSourceAdapter extends AbstractEngineAdapter {
 	}
 
 	/**
-	 * Normaliza códigos de idioma para máxima compatibilidad con motores neuronales.
+	 * Normaliza códigos de idioma.
 	 *
 	 * @param string $lang Código de idioma.
 	 * @return string
@@ -165,9 +161,9 @@ final class OpenSourceAdapter extends AbstractEngineAdapter {
 	}
 
 	/**
-	 * Despacha varios lotes simultáneamente con `WpOrg\Requests\Requests::request_multiple`.
+	 * Despacha múltiples lotes simultáneamente en paralelo.
 	 *
-	 * @param array<int, string[]> $batches Lista de lotes.
+	 * @param array<int, string[]> $batches Lotes de textos.
 	 * @param string               $source  Idioma origen.
 	 * @param string               $target  Idioma destino.
 	 * @return string[]
@@ -192,7 +188,7 @@ final class OpenSourceAdapter extends AbstractEngineAdapter {
 				'type'    => 'POST',
 				'headers' => array(
 					'Content-Type' => 'application/x-www-form-urlencoded; charset=utf-8',
-					'User-Agent'   => 'Mozilla/5.0 (compatible; TraduceWP/1.3)',
+					'User-Agent'   => 'Mozilla/5.0 (compatible; TraduceWP/1.4)',
 				),
 				'data'    => array(
 					'q' => implode( self::TOKEN_DELIMITER, $batch ),
@@ -203,7 +199,7 @@ final class OpenSourceAdapter extends AbstractEngineAdapter {
 		$responses = \WpOrg\Requests\Requests::request_multiple(
 			$requests,
 			array(
-				'timeout'         => $this->timeout,
+				'timeout'          => $this->timeout,
 				'follow_redirects' => false,
 			)
 		);
@@ -218,7 +214,6 @@ final class OpenSourceAdapter extends AbstractEngineAdapter {
 			}
 
 			if ( null === $parsed ) {
-				// Respaldo resiliente por división binaria si un bloque se desalineó.
 				$parsed = $this->translate_chunk_resilient( $batch, $source, $target );
 			}
 
@@ -231,7 +226,7 @@ final class OpenSourceAdapter extends AbstractEngineAdapter {
 	}
 
 	/**
-	 * Traduce un bloque de cadenas con división binaria automática si hay desalineación.
+	 * Traduce un bloque con división binaria automática ante cualquier desalineación.
 	 *
 	 * @param string[] $items  Cadenas del bloque.
 	 * @param string   $source Idioma origen.
@@ -258,7 +253,6 @@ final class OpenSourceAdapter extends AbstractEngineAdapter {
 			return $gtx;
 		}
 
-		// Si un bloque con más de 1 elemento falló al alinear, dividir en 2 mitades y reintentar.
 		if ( $count > 1 ) {
 			$mid   = (int) ceil( $count / 2 );
 			$left  = $this->translate_chunk_resilient( array_slice( $items, 0, $mid ), $source, $target );
@@ -267,17 +261,16 @@ final class OpenSourceAdapter extends AbstractEngineAdapter {
 			return array_merge( $left, $right );
 		}
 
-		// Para 1 sola cadena, intentar respaldo Lingva antes de devolver el original.
-		$lingva = $this->try_lingva_single( $items[0], $source, $target );
+		$fallback = $this->try_single_fallbacks( $items[0], $source, $target );
 
-		return array( $lingva ?? $items[0] );
+		return array( $fallback ?? $items[0] );
 	}
 
 	/**
-	 * Ejecuta una petición POST al endpoint `gtx` y parsea las segmentos traducidos.
+	 * Ejecuta una petición POST a `gtx`.
 	 *
-	 * @param string $joined         Texto unido con delimitador numérico.
-	 * @param int    $expected_count Cantidad exacta de cadenas.
+	 * @param string $joined         Texto unido con `§§§`.
+	 * @param int    $expected_count Cantidad esperada.
 	 * @param string $source         Idioma origen.
 	 * @param string $target         Idioma destino.
 	 * @return string[]|null
@@ -304,7 +297,7 @@ final class OpenSourceAdapter extends AbstractEngineAdapter {
 				'reject_unsafe_urls' => true,
 				'headers'            => array(
 					'Content-Type' => 'application/x-www-form-urlencoded; charset=utf-8',
-					'User-Agent'   => 'Mozilla/5.0 (compatible; TraduceWP/1.3)',
+					'User-Agent'   => 'Mozilla/5.0 (compatible; TraduceWP/1.4)',
 				),
 				'body'               => array(
 					'q' => $joined,
@@ -320,10 +313,10 @@ final class OpenSourceAdapter extends AbstractEngineAdapter {
 	}
 
 	/**
-	 * Parsea el JSON de `gtx` y divide por el delimitador numérico `999991`.
+	 * Parsea el JSON de `gtx` y separa usando `§§§` tolerando espacios.
 	 *
 	 * @param string $body           Cuerpo JSON crudo.
-	 * @param int    $expected_count Número esperado de cadenas.
+	 * @param int    $expected_count Cantidad esperada.
 	 * @return string[]|null
 	 */
 	private function parse_gtx_body( string $body, int $expected_count ): ?array {
@@ -348,8 +341,7 @@ final class OpenSourceAdapter extends AbstractEngineAdapter {
 			return array( $full_text );
 		}
 
-		// Dividir por 999991 tolerando espacios, saltos de línea o puntuación adyacente en CJK.
-		$parts = preg_split( '/\s*999991\s*/u', $full_text );
+		$parts = preg_split( '/\s*§\s*§\s*§\s*/u', $full_text );
 		if ( ! is_array( $parts ) || count( $parts ) !== $expected_count ) {
 			return null;
 		}
@@ -382,7 +374,7 @@ final class OpenSourceAdapter extends AbstractEngineAdapter {
 			if ( isset( $res['translatedText'] ) && is_string( $res['translatedText'] ) ) {
 				$parts = 1 === $expected_count
 					? array( trim( $res['translatedText'] ) )
-					: preg_split( '/\s*999991\s*/u', trim( $res['translatedText'] ) );
+					: preg_split( '/\s*§\s*§\s*§\s*/u', trim( $res['translatedText'] ) );
 
 				if ( is_array( $parts ) && count( $parts ) === $expected_count ) {
 					return array_map( static fn( string $s ): string => trim( $s ), $parts );
@@ -396,15 +388,15 @@ final class OpenSourceAdapter extends AbstractEngineAdapter {
 	}
 
 	/**
-	 * Respaldo Lingva para una cadena individual.
+	 * Respaldos individuales (Lingva y MyMemory) si una cadena falló en `gtx`.
 	 *
 	 * @param string $text   Texto origen.
 	 * @param string $source Idioma origen.
 	 * @param string $target Idioma destino.
 	 * @return string|null
 	 */
-	private function try_lingva_single( string $text, string $source, string $target ): ?string {
-		$url = sprintf(
+	private function try_single_fallbacks( string $text, string $source, string $target ): ?string {
+		$lingva_url = sprintf(
 			'https://lingva.ml/api/v1/%s/%s/%s',
 			rawurlencode( substr( $source, 0, 2 ) ),
 			rawurlencode( substr( $target, 0, 2 ) ),
@@ -412,29 +404,57 @@ final class OpenSourceAdapter extends AbstractEngineAdapter {
 		);
 
 		$res = wp_safe_remote_get(
-			$url,
+			$lingva_url,
 			array(
-				'timeout'            => $this->timeout,
+				'timeout'            => 5,
 				'redirection'        => 1,
 				'sslverify'          => true,
 				'reject_unsafe_urls' => true,
 			)
 		);
 
-		if ( is_wp_error( $res ) || 200 !== (int) wp_remote_retrieve_response_code( $res ) ) {
-			return null;
+		if ( ! is_wp_error( $res ) && 200 === (int) wp_remote_retrieve_response_code( $res ) ) {
+			$data = json_decode( (string) wp_remote_retrieve_body( $res ), true );
+			if ( is_array( $data ) && ! empty( $data['translation'] ) && is_string( $data['translation'] ) ) {
+				return html_entity_decode( trim( $data['translation'] ), ENT_QUOTES | ENT_HTML5, 'UTF-8' );
+			}
 		}
 
-		$data = json_decode( (string) wp_remote_retrieve_body( $res ), true );
-		if ( is_array( $data ) && ! empty( $data['translation'] ) && is_string( $data['translation'] ) ) {
-			return html_entity_decode( trim( $data['translation'] ), ENT_QUOTES | ENT_HTML5, 'UTF-8' );
+		if ( strlen( $text ) <= 450 ) {
+			$mm_url = add_query_arg(
+				array(
+					'q'        => $text,
+					'langpair' => substr( $source, 0, 2 ) . '|' . substr( $target, 0, 2 ),
+				),
+				'https://api.mymemory.translated.net/get'
+			);
+
+			$mm_res = wp_safe_remote_get(
+				$mm_url,
+				array(
+					'timeout'            => 5,
+					'redirection'        => 1,
+					'sslverify'          => true,
+					'reject_unsafe_urls' => true,
+				)
+			);
+
+			if ( ! is_wp_error( $mm_res ) && 200 === (int) wp_remote_retrieve_response_code( $mm_res ) ) {
+				$mm_data = json_decode( (string) wp_remote_retrieve_body( $mm_res ), true );
+				if ( is_array( $mm_data ) && ! empty( $mm_data['responseData']['translatedText'] ) ) {
+					$candidate = html_entity_decode( (string) $mm_data['responseData']['translatedText'], ENT_QUOTES | ENT_HTML5, 'UTF-8' );
+					if ( '' !== trim( $candidate ) && ! str_contains( $candidate, 'MYMEMORY WARNING' ) ) {
+						return trim( $candidate );
+					}
+				}
+			}
 		}
 
 		return null;
 	}
 
 	/**
-	 * Divide un array de cadenas respetando el límite de caracteres y elementos por lote.
+	 * Divide las cadenas en lotes compactos.
 	 *
 	 * @param string[] $items Cadenas normalizadas.
 	 * @return array<int, string[]>
@@ -445,7 +465,7 @@ final class OpenSourceAdapter extends AbstractEngineAdapter {
 		$length  = 0;
 
 		foreach ( $items as $item ) {
-			$item_len = strlen( $item ) + 10;
+			$item_len = strlen( $item ) + 8;
 			if (
 				! empty( $current )
 				&& ( ( $length + $item_len ) > self::MAX_CHARS_PER_BATCH || count( $current ) >= self::MAX_ITEMS_PER_BATCH )

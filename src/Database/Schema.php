@@ -73,6 +73,17 @@ final class Schema {
 
 		if ( version_compare( $installed_version, TWP_DB_VERSION, '<' ) ) {
 			self::install();
+
+			// Al actualizar a 1.4.0+, limpiar caché automática previa para regenerar traducciones completas.
+			if ( version_compare( $installed_version, '1.4.0', '<' ) ) {
+				global $wpdb;
+				$trans_table = self::table( 'translations' );
+				$html_table  = self::table( 'html_cache' );
+				// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
+				$wpdb->query( "DELETE FROM {$trans_table} WHERE is_locked = 0" );
+				// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
+				$wpdb->query( "TRUNCATE TABLE {$html_table}" );
+			}
 		}
 	}
 
