@@ -142,6 +142,10 @@ final class SwitcherRenderer {
 		}
 
 		$style        = in_array( $atts['style'], array( 'dropdown', 'inline', 'floating' ), true ) ? (string) $atts['style'] : 'dropdown';
+		$color_style  = sanitize_key( (string) ( $btn_style['color_style'] ?? 'default' ) );
+		if ( ! in_array( $color_style, array( 'default', 'link2', 'link3', 'dark' ), true ) ) {
+			$color_style = 'default';
+		}
 		$show_flags   = filter_var( $atts['show_flags'], FILTER_VALIDATE_BOOLEAN );
 		$show_names   = filter_var( $atts['show_names'], FILTER_VALIDATE_BOOLEAN );
 		$current_lang = $this->detector->get_current_lang();
@@ -151,7 +155,7 @@ final class SwitcherRenderer {
 
 		ob_start();
 		?>
-		<nav class="twp-switcher twp-switcher--<?php echo esc_attr( $style ); ?> notranslate" translate="no" aria-label="<?php esc_attr_e( 'Selector de idioma', 'traducewp' ); ?>">
+		<nav class="twp-switcher twp-switcher--<?php echo esc_attr( $style ); ?> twp-switcher--color-<?php echo esc_attr( $color_style ); ?> notranslate" translate="no" aria-label="<?php esc_attr_e( 'Selector de idioma', 'traducewp' ); ?>">
 			<?php if ( 'inline' === $style ) : ?>
 				<ul class="twp-switcher__list">
 					<?php foreach ( $all_langs as $lang ) : ?>
@@ -180,7 +184,7 @@ final class SwitcherRenderer {
 						<svg width="12" height="12" viewBox="0 0 12 12" fill="none"><path d="M3 4.5L6 7.5L9 4.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
 					</span>
 				</button>
-				<ul class="twp-switcher__menu notranslate" translate="no" role="listbox" hidden>
+				<ul class="twp-switcher__menu twp-switcher__menu--color-<?php echo esc_attr( $color_style ); ?> notranslate" translate="no" role="listbox" hidden>
 					<?php foreach ( $all_langs as $lang ) : ?>
 						<?php $is_active = $lang === $current_lang; ?>
 						<li role="option" aria-selected="<?php echo $is_active ? 'true' : 'false'; ?>">

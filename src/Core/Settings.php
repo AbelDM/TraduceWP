@@ -144,6 +144,7 @@ final class Settings {
 				'de' => 'de', // Alemania por defecto; configurable a ch, at.
 			),
 			'button_style'             => array(
+				'color_style'    => 'default', // default | link2 | link3 | dark.
 				'bg_color'       => '#ffffff',
 				'bg_hover_color' => '#f8fafc',
 				'text_color'     => '#111827',
@@ -182,8 +183,9 @@ final class Settings {
 	public static function sanitize( array $input ): array {
 		$defaults = self::defaults();
 
-		$allowed_detect     = array( 'banner', 'off' );
-		$allowed_fonts      = array( 'inherit', 'system-ui', 'Inter', 'Roboto', 'Open Sans', 'Poppins', 'Montserrat', 'Georgia', 'monospace' );
+		$allowed_detect       = array( 'banner', 'off' );
+		$allowed_color_styles = array( 'default', 'link2', 'link3', 'dark' );
+		$allowed_fonts        = array( 'inherit', 'system-ui', 'Inter', 'Roboto', 'Open Sans', 'Poppins', 'Montserrat', 'Georgia', 'monospace' );
 		$allowed_weights    = array( '300', '400', '500', '600', '700', '800' );
 		$allowed_transforms = array( 'none', 'uppercase', 'capitalize', 'lowercase' );
 
@@ -218,11 +220,13 @@ final class Settings {
 			: array();
 		$def_btn = $defaults['button_style'];
 
+		$color_style    = sanitize_key( (string) ( $raw_btn['color_style'] ?? $def_btn['color_style'] ) );
 		$font_family    = sanitize_text_field( (string) ( $raw_btn['font_family'] ?? $def_btn['font_family'] ) );
 		$font_weight    = sanitize_text_field( (string) ( $raw_btn['font_weight'] ?? $def_btn['font_weight'] ) );
 		$text_transform = sanitize_key( (string) ( $raw_btn['text_transform'] ?? $def_btn['text_transform'] ) );
 
 		$button_style = array(
+			'color_style'    => in_array( $color_style, $allowed_color_styles, true ) ? $color_style : 'default',
 			'bg_color'       => self::sanitize_hex( (string) ( $raw_btn['bg_color'] ?? '' ), $def_btn['bg_color'] ),
 			'bg_hover_color' => self::sanitize_hex( (string) ( $raw_btn['bg_hover_color'] ?? '' ), $def_btn['bg_hover_color'] ),
 			'text_color'     => self::sanitize_hex( (string) ( $raw_btn['text_color'] ?? '' ), $def_btn['text_color'] ),

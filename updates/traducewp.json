@@ -1,20 +1,20 @@
 {
   "name": "TraduceWP",
   "slug": "traducewp",
-  "version": "1.4.0",
+  "version": "1.5.0",
   "author": "<a href=\"https://github.com/AbelDM\">Abel Daza (AbelDM)</a>",
   "homepage": "https://github.com/AbelDM/TraduceWP",
-  "download_url": "https://raw.githubusercontent.com/AbelDM/wp-plugins-updates/main/traducewp/traducewp-1.4.0.zip",
+  "download_url": "https://raw.githubusercontent.com/AbelDM/wp-plugins-updates/main/traducewp/traducewp-1.5.0.zip",
   "requires": "6.5",
   "tested": "6.7",
   "requires_php": "8.2",
-  "last_updated": "2026-12-19 18:55:00",
+  "last_updated": "2026-12-19 21:42:00",
   "icons": {
     "svg": "https://raw.githubusercontent.com/AbelDM/TraduceWP/main/assets/images/plugin-icon.svg"
   },
   "sections": {
-    "description": "<p>Plugin profesional de WordPress con motor híbrido Turbo de traducción instantánea (0 ms desde caché local, ~120 ms en primera carga), cobertura del 100% de los textos del sitio web, sin API Keys de pago, botón personalizable y banderas por país.</p>",
-    "installation": "<ol><li>Sube <code>traducewp-1.4.0.zip</code> desde <strong>Plugins &gt; Añadir nuevo &gt; Subir plugin</strong>.</li><li>Activa <strong>TraduceWP</strong>.</li><li>Inserta <code>[traducewp_switcher]</code> o el bloque Gutenberg y disfruta de traducción instantánea en todo tu sitio.</li></ol>",
-    "changelog": "<h4>1.4.0</h4><ul><li><strong>Motor Híbrido Turbo (más rápido que GTranslate):</strong> Traducción directa en paralelo (6 workers) desde el navegador con 0 carga en tu servidor PHP (~90-180 ms) + respaldo automático en el servidor WordPress + caché persistente en <code>localStorage</code> v3 (0 ms en visitas repetidas).</li><li><strong>Cobertura real del 100% de los textos:</strong> Corregido el delimitador de lotes (<code>§§§</code> en lugar de delimitador numérico que algunos idiomas formateaban con puntos/comas) + división binaria automática para que ningún texto quede sin traducir.</li><li><strong>Soporte completo de elementos dinámicos y atributos:</strong> Traduce <code>document.title</code>, todos los nodos de texto, botones <code>&lt;input&gt;</code>, <code>&lt;option&gt;</code>, <code>&lt;optgroup&gt;</code>, <code>placeholder</code>, <code>title</code>, <code>alt</code>, <code>aria-label</code>, <code>data-tooltip</code> y mutaciones <code>characterData</code> en vivo.</li><li><strong>Limpieza automática al actualizar:</strong> Purga automáticamente registros previos obsoletos al actualizar a 1.4.0.</li></ul><h4>1.3.0</h4><ul><li>Rediseño moderno del panel, Guía de Uso y Autor, y eliminación de Glosario.</li></ul>"
+    "description": "<p>Plugin profesional de WordPress con motor híbrido Turbo de traducción instantánea (0 ms desde caché local, ~120 ms en primera carga), cobertura del 100% de los textos del sitio web, botón con 4 Color Styles (Default, Link 2, Link 3 y Dark), tipografía personalizable y banderas por país.</p>",
+    "installation": "<ol><li>Sube <code>traducewp-1.5.0.zip</code> desde <strong>Plugins &gt; Añadir nuevo &gt; Subir plugin</strong>.</li><li>Activa <strong>TraduceWP</strong>.</li><li>Inserta <code>[traducewp_switcher]</code> o el bloque Gutenberg y personaliza idiomas, banderas y el <em>Color Style</em> del botón en <strong>TraduceWP</strong>.</li></ol>",
+    "changelog": "<h4>1.5.0</h4><ul><li><strong>Color Style del Botón (4 estilos):</strong> Añadidos los 4 estilos predefinidos <strong>Default</strong>, <strong>Link 2</strong> (enlace transparente sin borde), <strong>Link 3</strong> (acento vibrante) y <strong>Dark</strong> (modo oscuro con menú desplegable oscuro) en <em>TraduceWP → Estilo del Botón</em> con vista previa en vivo.</li></ul><h4>1.4.0</h4><ul><li>Motor Híbrido Turbo (6 workers en paralelo + respaldo servidor), delimitador <code>§§§</code> para cobertura del 100% de los textos y limpieza automática de caché.</li></ul>"
   }
 }

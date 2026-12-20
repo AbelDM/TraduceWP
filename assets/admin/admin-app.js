@@ -25,6 +25,41 @@
 		apiFetch.use(apiFetch.createNonceMiddleware(adminData.nonce));
 	}
 
+	const COLOR_STYLE_PRESETS = {
+		default: {
+			label: 'Default',
+			bg_color: '#ffffff',
+			bg_hover_color: '#f8fafc',
+			text_color: '#111827',
+			icon_color: '#4b5563',
+			border_color: '#d1d5db',
+		},
+		link2: {
+			label: 'Link 2',
+			bg_color: '#ffffff',
+			bg_hover_color: '#eff6ff',
+			text_color: '#111827',
+			icon_color: '#2563eb',
+			border_color: '#ffffff',
+		},
+		link3: {
+			label: 'Link 3',
+			bg_color: '#2563eb',
+			bg_hover_color: '#1d4ed8',
+			text_color: '#ffffff',
+			icon_color: '#dbeafe',
+			border_color: '#2563eb',
+		},
+		dark: {
+			label: 'Dark',
+			bg_color: '#111827',
+			bg_hover_color: '#1f2937',
+			text_color: '#f9fafb',
+			icon_color: '#9ca3af',
+			border_color: '#374151',
+		},
+	};
+
 	const FONT_OPTIONS = [
 		{ label: 'Heredar del tema (inherit)', value: 'inherit' },
 		{ label: 'System UI', value: 'system-ui' },
@@ -228,6 +263,25 @@
 					}
 
 					if (tab.name === 'button') {
+						const activeColorStyle = btn.color_style || 'default';
+						const isLink2 = activeColorStyle === 'link2';
+						const applyColorStyle = (styleKey) => {
+							const preset = COLOR_STYLE_PRESETS[styleKey];
+							if (!preset) return;
+							setSettings({
+								...settings,
+								button_style: {
+									...btn,
+									color_style: styleKey,
+									bg_color: preset.bg_color,
+									bg_hover_color: preset.bg_hover_color,
+									text_color: preset.text_color,
+									icon_color: preset.icon_color,
+									border_color: preset.border_color,
+								},
+							});
+						};
+
 						const previewText = (btn.custom_label || '').trim()
 							? btn.custom_label.replace(/\{lang\}/gi, 'Español').replace(/\{code\}/gi, 'ES')
 							: 'Español';
@@ -235,15 +289,16 @@
 							display: 'inline-flex',
 							alignItems: 'center',
 							gap: '8px',
-							backgroundColor: hovered ? btn.bg_hover_color : btn.bg_color,
+							backgroundColor: isLink2 ? (hovered ? btn.bg_hover_color : 'transparent') : (hovered ? btn.bg_hover_color : btn.bg_color),
 							color: btn.text_color,
-							border: `1px solid ${btn.border_color}`,
+							border: isLink2 ? '1px solid transparent' : `1px solid ${btn.border_color}`,
 							borderRadius: `${btn.border_radius ?? 8}px`,
 							padding: `${btn.padding_y ?? 8}px ${btn.padding_x ?? 14}px`,
 							fontFamily: btn.font_family || 'inherit',
 							fontSize: `${btn.font_size ?? 14}px`,
 							fontWeight: btn.font_weight || '500',
 							textTransform: btn.text_transform || 'none',
+							textDecoration: isLink2 && hovered ? 'underline' : 'none',
 							cursor: 'pointer',
 						};
 
@@ -287,6 +342,35 @@
 									el(
 										'div',
 										null,
+										el('p', { className: 'twp-section-label' }, 'Color Style del Botón'),
+										el(
+											'div',
+											{ className: 'twp-style-presets' },
+											Object.entries(COLOR_STYLE_PRESETS).map(([key, preset]) =>
+												el(
+													'button',
+													{
+														key,
+														type: 'button',
+														className: `twp-style-preset ${activeColorStyle === key ? 'is-active' : ''}`,
+														onClick: () => applyColorStyle(key),
+													},
+													el(
+														'span',
+														{
+															className: 'twp-style-swatch',
+															style: {
+																backgroundColor: key === 'link2' ? 'transparent' : preset.bg_color,
+																borderColor: key === 'link2' ? '#2563eb' : preset.border_color,
+																color: preset.text_color,
+															},
+														},
+														'A'
+													),
+													el('span', null, preset.label)
+												)
+											)
+										),
 										el('p', { className: 'twp-section-label' }, 'Colores y Tamaño'),
 										el(
 											'div',

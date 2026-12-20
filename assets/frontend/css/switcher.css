@@ -128,6 +128,63 @@
 	box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.1);
 }
 
+/* Variantes de Color Style del Botón: Default, Link 2, Link 3 y Dark */
+.twp-switcher--color-link2 .twp-switcher__trigger,
+.twp-switcher--color-link2 .twp-switcher__item a {
+	background: transparent;
+	border-color: transparent;
+	box-shadow: none;
+}
+
+.twp-switcher--color-link2 .twp-switcher__trigger:hover,
+.twp-switcher--color-link2 .twp-switcher__item a:hover {
+	background: var(--twp-btn-bg-hover, rgba(37, 99, 235, 0.08));
+	border-color: transparent;
+	text-decoration: underline;
+	text-underline-offset: 3px;
+}
+
+.twp-switcher--color-link3 .twp-switcher__trigger,
+.twp-switcher--color-link3 .twp-switcher__item a {
+	box-shadow: 0 4px 12px rgba(37, 99, 235, 0.25);
+}
+
+.twp-switcher__menu--color-link3 {
+	background: #ffffff;
+	border-color: #e2e8f0;
+}
+
+.twp-switcher__menu--color-link3 a {
+	color: #111827;
+}
+
+.twp-switcher__menu--color-link3 a:hover,
+.twp-switcher__menu--color-link3 a.is-active {
+	background: #eff6ff;
+	color: #1d4ed8;
+}
+
+.twp-switcher--color-dark .twp-switcher__trigger,
+.twp-switcher--color-dark .twp-switcher__item a {
+	box-shadow: 0 2px 8px rgba(0, 0, 0, 0.28);
+}
+
+.twp-switcher__menu--color-dark {
+	background: var(--twp-btn-bg, #111827);
+	border-color: var(--twp-btn-border, #374151);
+	box-shadow: 0 14px 32px rgba(0, 0, 0, 0.45);
+}
+
+.twp-switcher__menu--color-dark a {
+	color: var(--twp-btn-color, #f9fafb);
+}
+
+.twp-switcher__menu--color-dark a:hover,
+.twp-switcher__menu--color-dark a.is-active {
+	background: var(--twp-btn-bg-hover, #1f2937);
+	color: #ffffff;
+}
+
 html.twp-is-translating .twp-switcher__trigger {
 	opacity: 0.78;
 	cursor: progress;
