@@ -50,7 +50,7 @@ export default function GuideAndAuthor({ version = '1.3.0', iconUrl = '' }) {
 						{iconUrl && <img src={iconUrl} alt="TraduceWP" width="56" height="56" className="twp-author-avatar" />}
 						<div>
 							<span className="twp-pill twp-pill--accent">Autor del Plugin</span>
-							<h2 className="twp-author-name">Abel Daza (AbelDM)</h2>
+							<h2 className="twp-author-name">Abel Daza</h2>
 							<p className="twp-author-role">Desarrollador WordPress &amp; Arquitecto Web</p>
 						</div>
 					</div>
@@ -61,16 +61,16 @@ export default function GuideAndAuthor({ version = '1.3.0', iconUrl = '' }) {
 
 					<div className="twp-author-meta">
 						<div><span>Versión actual</span><strong>v{version}</strong></div>
-						<div><span>Licencia</span><strong>GPL-2.0+ (Open Source)</strong></div>
-						<div><span>Compatibilidad</span><strong>WP 6.5+ · PHP 8.2+ · WooCommerce</strong></div>
+						<div><span>WhatsApp</span><strong>+51 994 447 715</strong></div>
+						<div><span>Licencia</span><strong>GPL-2.0+</strong></div>
 					</div>
 
 					<div className="twp-author-links">
-						<a className="button button-primary" href="https://github.com/AbelDM/TraduceWP" target="_blank" rel="noopener noreferrer">
-							Repositorio en GitHub
+						<a className="button button-primary" href="https://wa.me/51994447715" target="_blank" rel="noopener noreferrer">
+							Contactar por WhatsApp
 						</a>
-						<a className="button button-secondary" href="https://github.com/AbelDM" target="_blank" rel="noopener noreferrer">
-							Perfil de AbelDM
+						<a className="button button-secondary" href="https://github.com/AbelDM/TraduceWP" target="_blank" rel="noopener noreferrer">
+							Repositorio en GitHub
 						</a>
 					</div>
 				</CardBody>

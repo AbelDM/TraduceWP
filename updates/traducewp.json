@@ -1,20 +1,20 @@
 {
   "name": "TraduceWP",
   "slug": "traducewp",
-  "version": "1.6.0",
-  "author": "<a href=\"https://github.com/AbelDM\">Abel Daza (AbelDM)</a>",
+  "version": "1.6.1",
+  "author": "<a href=\"https://github.com/AbelDM\">Abel Daza</a>",
   "homepage": "https://github.com/AbelDM/TraduceWP",
-  "download_url": "https://raw.githubusercontent.com/AbelDM/wp-plugins-updates/main/traducewp/traducewp-1.6.0.zip",
+  "download_url": "https://raw.githubusercontent.com/AbelDM/wp-plugins-updates/main/traducewp/traducewp-1.6.1.zip",
   "requires": "6.5",
   "tested": "6.7",
   "requires_php": "8.2",
-  "last_updated": "2026-12-20 21:45:00",
+  "last_updated": "2026-12-20 22:15:00",
   "icons": {
     "svg": "https://raw.githubusercontent.com/AbelDM/TraduceWP/main/assets/images/plugin-icon.svg"
   },
   "sections": {
     "description": "<p>Plugin profesional de WordPress con motor híbrido Turbo de traducción instantánea, cobertura del 100% de los textos del sitio web, modo botón desplegable (con 4 Color Styles) o modo solo banderas en fila horizontal con fondo transparente/personalizable y tamaño ajustable.</p>",
-    "installation": "<ol><li>Sube <code>traducewp-1.6.0.zip</code> desde <strong>Plugins &gt; Añadir nuevo &gt; Subir plugin</strong>.</li><li>Activa <strong>TraduceWP</strong>.</li><li>Inserta <code>[traducewp_switcher]</code> o el bloque Gutenberg y personaliza idiomas, banderas y estilo en <strong>TraduceWP</strong>.</li></ol>",
-    "changelog": "<h4>1.6.0</h4><ul><li><strong>Nuevo modo Solo banderas en fila horizontal:</strong> Muestra únicamente las banderitas de los idiomas seleccionados en fila horizontal (<code>[traducewp_switcher]</code> o <code>[traducewp_switcher style=\"flags_row\"]</code>).</li><li><strong>Fondo transparente por defecto + fondo opcional:</strong> Permite mantener la fila de banderas con fondo transparente o activar un color de fondo con borde redondeado.</li><li><strong>Tamaño y espaciado configurables:</strong> Ajusta el tamaño de las banderas (14 px a 56 px) y la separación entre ellas con vista previa en vivo en <em>TraduceWP → Estilo del Botón</em>.</li></ul><h4>1.5.0</h4><ul><li>Añadidos los 4 Color Styles del botón (Default, Link 2, Link 3 y Dark).</li></ul>"
+    "installation": "<ol><li>Sube <code>traducewp-1.6.1.zip</code> desde <strong>Plugins &gt; Añadir nuevo &gt; Subir plugin</strong>.</li><li>Activa <strong>TraduceWP</strong>.</li><li>Inserta <code>[traducewp_switcher]</code> o el bloque Gutenberg y personaliza idiomas, banderas y estilo en <strong>TraduceWP</strong>.</li></ol>",
+    "changelog": "<h4>1.6.1</h4><ul><li><strong>Corregido clic en modo Solo banderas en fila horizontal:</strong> Las banderas ahora usan botones nativos <code>&lt;button type=\"button\"&gt;</code> con listener directo y <code>pointer-events: none</code> en los SVG para evitar que scripts de temas o Elementor bloqueen el clic al cambiar de idioma.</li><li><strong>Autor limpio:</strong> El campo «Por» del plugin muestra únicamente <strong>Abel Daza</strong> y el contacto de WhatsApp aparece exclusivamente en la sección <em>Guía de Uso y Autor</em>.</li></ul><h4>1.6.0</h4><ul><li>Nuevo modo Solo banderas en fila horizontal con fondo transparente por defecto, color de fondo opcional y tamaño configurable.</li></ul>"
   }
 }

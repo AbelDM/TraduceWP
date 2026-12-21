@@ -310,7 +310,7 @@ final class UpdateChecker {
 		$info->name          = sanitize_text_field( (string) ( $remote['name'] ?? 'TraduceWP' ) );
 		$info->slug          = $this->plugin_slug;
 		$info->version       = sanitize_text_field( (string) ( $remote['version'] ?? $this->current_version ) );
-		$info->author        = wp_kses_post( (string) ( $remote['author'] ?? '<a href="https://github.com/AbelDM">AbelDM</a>' ) );
+		$info->author        = wp_kses_post( (string) ( $remote['author'] ?? '<a href="https://github.com/AbelDM">Abel Daza</a>' ) );
 		$info->homepage      = esc_url_raw( (string) ( $remote['homepage'] ?? 'https://github.com/AbelDM/TraduceWP' ) );
 		$info->requires      = sanitize_text_field( (string) ( $remote['requires'] ?? TWP_MIN_WP_VERSION ) );
 		$info->tested        = sanitize_text_field( (string) ( $remote['tested'] ?? '' ) );

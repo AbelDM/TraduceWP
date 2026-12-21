@@ -118,6 +118,20 @@
 		const portals = [];
 
 		switchers.forEach((nav) => {
+			// Soporte directo para modo solo banderas (flags_row) y modo inline sin depender de burbujeo.
+			nav.addEventListener('click', (e) => {
+				const langBtn = e.target.closest('[data-twp-lang]');
+				if (!langBtn) {
+					return;
+				}
+				e.preventDefault();
+				e.stopPropagation();
+				const lang = langBtn.getAttribute('data-twp-lang');
+				if (lang) {
+					switchLanguageInstant(lang);
+				}
+			});
+
 			const trigger = nav.querySelector('.twp-switcher__trigger');
 			const menu = nav.querySelector('.twp-switcher__menu');
 			if (!trigger || !menu) {
@@ -170,7 +184,7 @@
 		});
 
 		document.addEventListener('click', (e) => {
-			const link = e.target.closest('a[data-twp-lang]');
+			const link = e.target.closest('[data-twp-lang]');
 			if (link && !link.closest('.twp-switcher__menu--portal')) {
 				e.preventDefault();
 				const lang = link.getAttribute('data-twp-lang');
@@ -208,10 +222,13 @@
 	function syncSwitcherUI(lang) {
 		document.documentElement.setAttribute('lang', lang);
 
-		document.querySelectorAll('a[data-twp-lang]').forEach((a) => {
-			const isMatch = a.getAttribute('data-twp-lang') === lang;
-			a.classList.toggle('is-active', isMatch);
-			const li = a.closest('li');
+		document.querySelectorAll('[data-twp-lang]').forEach((item) => {
+			const isMatch = item.getAttribute('data-twp-lang') === lang;
+			item.classList.toggle('is-active', isMatch);
+			if (item.hasAttribute('aria-pressed')) {
+				item.setAttribute('aria-pressed', isMatch ? 'true' : 'false');
+			}
+			const li = item.closest('li');
 			if (li) {
 				li.classList.toggle('is-active', isMatch);
 				if (li.hasAttribute('aria-selected')) {

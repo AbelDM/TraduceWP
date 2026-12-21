@@ -126,6 +126,7 @@
 	height: auto;
 	border-radius: 2px;
 	box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.1);
+	pointer-events: none;
 }
 
 /* Modo solo banderas en fila horizontal (fondo transparente por defecto) */
@@ -155,24 +156,30 @@
 	line-height: 0;
 }
 
-.twp-switcher__flag-item a {
+.twp-switcher__flag-item a,
+.twp-switcher__flag-item .twp-switcher__flag-btn {
 	display: inline-flex;
 	align-items: center;
 	justify-content: center;
 	padding: 2px;
+	margin: 0;
+	border: none;
 	border-radius: 4px;
 	background: transparent;
 	text-decoration: none;
+	cursor: pointer;
 	opacity: 0.78;
 	transition: transform 0.15s ease, opacity 0.15s ease, box-shadow 0.15s ease;
 }
 
-.twp-switcher__flag-item a:hover {
+.twp-switcher__flag-item a:hover,
+.twp-switcher__flag-item .twp-switcher__flag-btn:hover {
 	opacity: 1;
 	transform: scale(1.12);
 }
 
-.twp-switcher__flag-item.is-active a {
+.twp-switcher__flag-item.is-active a,
+.twp-switcher__flag-item.is-active .twp-switcher__flag-btn {
 	opacity: 1;
 	box-shadow: 0 0 0 2px rgba(37, 99, 235, 0.55);
 }

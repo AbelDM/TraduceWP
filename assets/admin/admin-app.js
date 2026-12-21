@@ -594,7 +594,7 @@
 										'div',
 										null,
 										el('span', { className: 'twp-pill' }, 'Autor del Plugin'),
-										el('h2', { className: 'twp-author-name' }, 'Abel Daza (AbelDM)'),
+										el('h2', { className: 'twp-author-name' }, 'Abel Daza'),
 										el('p', { className: 'twp-author-role' }, 'Desarrollador WordPress & Arquitecto Web')
 									)
 								),
@@ -606,15 +606,15 @@
 								el(
 									'div',
 									{ className: 'twp-author-meta' },
-									el('div', null, el('span', null, 'Versión'), el('strong', null, `v${adminData.version || '1.3.0'}`)),
-									el('div', null, el('span', null, 'Licencia'), el('strong', null, 'GPL-2.0+')),
-									el('div', null, el('span', null, 'Requisitos'), el('strong', null, 'WP 6.5+ · PHP 8.2+'))
+									el('div', null, el('span', null, 'Versión'), el('strong', null, `v${adminData.version || '1.6.1'}`)),
+									el('div', null, el('span', null, 'WhatsApp'), el('strong', null, '+51 994 447 715')),
+									el('div', null, el('span', null, 'Licencia'), el('strong', null, 'GPL-2.0+'))
 								),
 								el(
 									'div',
 									{ className: 'twp-author-links' },
-									el('a', { className: 'button button-primary', href: 'https://github.com/AbelDM/TraduceWP', target: '_blank', rel: 'noopener noreferrer' }, 'Repositorio en GitHub'),
-									el('a', { className: 'button button-secondary', href: 'https://github.com/AbelDM', target: '_blank', rel: 'noopener noreferrer' }, 'Perfil de AbelDM')
+									el('a', { className: 'button button-primary', href: 'https://wa.me/51994447715', target: '_blank', rel: 'noopener noreferrer' }, 'Contactar por WhatsApp'),
+									el('a', { className: 'button button-secondary', href: 'https://github.com/AbelDM/TraduceWP', target: '_blank', rel: 'noopener noreferrer' }, 'Repositorio en GitHub')
 								)
 							)
 						)

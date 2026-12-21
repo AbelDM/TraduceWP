@@ -166,9 +166,9 @@ final class SwitcherRenderer {
 						$label     = $this->get_lang_label( $lang );
 						?>
 						<li class="twp-switcher__flag-item <?php echo $is_active ? 'is-active' : ''; ?>">
-							<a href="<?php echo esc_url( '#twp-' . $lang ); ?>" data-twp-lang="<?php echo esc_attr( $lang ); ?>" hreflang="<?php echo esc_attr( $lang ); ?>" lang="<?php echo esc_attr( $lang ); ?>" title="<?php echo esc_attr( $label ); ?>" aria-label="<?php echo esc_attr( $label ); ?>" <?php echo $is_active ? 'aria-current="true"' : ''; ?>>
+							<button type="button" class="twp-switcher__flag-btn <?php echo $is_active ? 'is-active' : ''; ?>" data-twp-lang="<?php echo esc_attr( $lang ); ?>" title="<?php echo esc_attr( $label ); ?>" aria-label="<?php echo esc_attr( $label ); ?>" aria-pressed="<?php echo $is_active ? 'true' : 'false'; ?>">
 								<?php echo $this->get_svg_flag( $lang ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
-							</a>
+							</button>
 						</li>
 					<?php endforeach; ?>
 				</ul>
