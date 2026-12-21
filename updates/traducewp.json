@@ -1,20 +1,20 @@
 {
   "name": "TraduceWP",
   "slug": "traducewp",
-  "version": "1.5.0",
+  "version": "1.6.0",
   "author": "<a href=\"https://github.com/AbelDM\">Abel Daza (AbelDM)</a>",
   "homepage": "https://github.com/AbelDM/TraduceWP",
-  "download_url": "https://raw.githubusercontent.com/AbelDM/wp-plugins-updates/main/traducewp/traducewp-1.5.0.zip",
+  "download_url": "https://raw.githubusercontent.com/AbelDM/wp-plugins-updates/main/traducewp/traducewp-1.6.0.zip",
   "requires": "6.5",
   "tested": "6.7",
   "requires_php": "8.2",
-  "last_updated": "2026-12-19 21:42:00",
+  "last_updated": "2026-12-20 21:45:00",
   "icons": {
     "svg": "https://raw.githubusercontent.com/AbelDM/TraduceWP/main/assets/images/plugin-icon.svg"
   },
   "sections": {
-    "description": "<p>Plugin profesional de WordPress con motor híbrido Turbo de traducción instantánea (0 ms desde caché local, ~120 ms en primera carga), cobertura del 100% de los textos del sitio web, botón con 4 Color Styles (Default, Link 2, Link 3 y Dark), tipografía personalizable y banderas por país.</p>",
-    "installation": "<ol><li>Sube <code>traducewp-1.5.0.zip</code> desde <strong>Plugins &gt; Añadir nuevo &gt; Subir plugin</strong>.</li><li>Activa <strong>TraduceWP</strong>.</li><li>Inserta <code>[traducewp_switcher]</code> o el bloque Gutenberg y personaliza idiomas, banderas y el <em>Color Style</em> del botón en <strong>TraduceWP</strong>.</li></ol>",
-    "changelog": "<h4>1.5.0</h4><ul><li><strong>Color Style del Botón (4 estilos):</strong> Añadidos los 4 estilos predefinidos <strong>Default</strong>, <strong>Link 2</strong> (enlace transparente sin borde), <strong>Link 3</strong> (acento vibrante) y <strong>Dark</strong> (modo oscuro con menú desplegable oscuro) en <em>TraduceWP → Estilo del Botón</em> con vista previa en vivo.</li></ul><h4>1.4.0</h4><ul><li>Motor Híbrido Turbo (6 workers en paralelo + respaldo servidor), delimitador <code>§§§</code> para cobertura del 100% de los textos y limpieza automática de caché.</li></ul>"
+    "description": "<p>Plugin profesional de WordPress con motor híbrido Turbo de traducción instantánea, cobertura del 100% de los textos del sitio web, modo botón desplegable (con 4 Color Styles) o modo solo banderas en fila horizontal con fondo transparente/personalizable y tamaño ajustable.</p>",
+    "installation": "<ol><li>Sube <code>traducewp-1.6.0.zip</code> desde <strong>Plugins &gt; Añadir nuevo &gt; Subir plugin</strong>.</li><li>Activa <strong>TraduceWP</strong>.</li><li>Inserta <code>[traducewp_switcher]</code> o el bloque Gutenberg y personaliza idiomas, banderas y estilo en <strong>TraduceWP</strong>.</li></ol>",
+    "changelog": "<h4>1.6.0</h4><ul><li><strong>Nuevo modo Solo banderas en fila horizontal:</strong> Muestra únicamente las banderitas de los idiomas seleccionados en fila horizontal (<code>[traducewp_switcher]</code> o <code>[traducewp_switcher style=\"flags_row\"]</code>).</li><li><strong>Fondo transparente por defecto + fondo opcional:</strong> Permite mantener la fila de banderas con fondo transparente o activar un color de fondo con borde redondeado.</li><li><strong>Tamaño y espaciado configurables:</strong> Ajusta el tamaño de las banderas (14 px a 56 px) y la separación entre ellas con vista previa en vivo en <em>TraduceWP → Estilo del Botón</em>.</li></ul><h4>1.5.0</h4><ul><li>Añadidos los 4 Color Styles del botón (Default, Link 2, Link 3 y Dark).</li></ul>"
   }
 }

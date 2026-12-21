@@ -82,7 +82,7 @@ final class Assets {
 			: sprintf( '"%s", system-ui, sans-serif', esc_attr( $font_family ) );
 
 		$inline_css = sprintf(
-			':root{--twp-btn-bg:%s;--twp-btn-bg-hover:%s;--twp-btn-color:%s;--twp-btn-icon:%s;--twp-btn-border:%s;--twp-btn-py:%dpx;--twp-btn-px:%dpx;--twp-btn-radius:%dpx;--twp-btn-font:%s;--twp-btn-size:%dpx;--twp-btn-weight:%s;--twp-btn-transform:%s;--twp-flag-w:%dpx;}',
+			':root{--twp-btn-bg:%s;--twp-btn-bg-hover:%s;--twp-btn-color:%s;--twp-btn-icon:%s;--twp-btn-border:%s;--twp-btn-py:%dpx;--twp-btn-px:%dpx;--twp-btn-radius:%dpx;--twp-btn-font:%s;--twp-btn-size:%dpx;--twp-btn-weight:%s;--twp-btn-transform:%s;--twp-flag-w:%dpx;--twp-flags-bg:%s;--twp-flags-gap:%dpx;}',
 			esc_attr( (string) ( $btn['bg_color'] ?? '#ffffff' ) ),
 			esc_attr( (string) ( $btn['bg_hover_color'] ?? '#f8fafc' ) ),
 			esc_attr( (string) ( $btn['text_color'] ?? '#111827' ) ),
@@ -95,7 +95,9 @@ final class Assets {
 			(int) ( $btn['font_size'] ?? 14 ),
 			esc_attr( (string) ( $btn['font_weight'] ?? '500' ) ),
 			esc_attr( (string) ( $btn['text_transform'] ?? 'none' ) ),
-			(int) ( $btn['flag_size'] ?? 20 )
+			(int) ( $btn['flag_size'] ?? 24 ),
+			esc_attr( (string) ( $btn['flags_row_bg_color'] ?? '#ffffff' ) ),
+			(int) ( $btn['flags_row_gap'] ?? 8 )
 		);
 
 		wp_add_inline_style( 'twp-switcher', $inline_css );

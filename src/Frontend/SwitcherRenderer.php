@@ -126,9 +126,10 @@ final class SwitcherRenderer {
 		$btn_style = $this->settings->get( 'button_style', array() );
 		$btn_style = is_array( $btn_style ) ? $btn_style : array();
 
-		$atts = shortcode_atts(
+		$default_mode = (string) ( $btn_style['display_mode'] ?? 'dropdown' );
+		$atts         = shortcode_atts(
 			array(
-				'style'      => 'dropdown', // dropdown | inline | floating.
+				'style'      => $default_mode, // dropdown | flags_row | inline | floating.
 				'show_flags' => ! empty( $btn_style['show_flags'] ) ? '1' : '0',
 				'show_names' => ! empty( $btn_style['show_names'] ) ? '1' : '0',
 			),
@@ -141,7 +142,8 @@ final class SwitcherRenderer {
 			return '';
 		}
 
-		$style        = in_array( $atts['style'], array( 'dropdown', 'inline', 'floating' ), true ) ? (string) $atts['style'] : 'dropdown';
+		$style        = in_array( $atts['style'], array( 'dropdown', 'flags_row', 'inline', 'floating' ), true ) ? (string) $atts['style'] : 'dropdown';
+		$has_row_bg   = ! empty( $btn_style['flags_row_bg_enabled'] );
 		$color_style  = sanitize_key( (string) ( $btn_style['color_style'] ?? 'default' ) );
 		if ( ! in_array( $color_style, array( 'default', 'link2', 'link3', 'dark' ), true ) ) {
 			$color_style = 'default';
@@ -156,7 +158,21 @@ final class SwitcherRenderer {
 		ob_start();
 		?>
 		<nav class="twp-switcher twp-switcher--<?php echo esc_attr( $style ); ?> twp-switcher--color-<?php echo esc_attr( $color_style ); ?> notranslate" translate="no" aria-label="<?php esc_attr_e( 'Selector de idioma', 'traducewp' ); ?>">
-			<?php if ( 'inline' === $style ) : ?>
+			<?php if ( 'flags_row' === $style ) : ?>
+				<ul class="twp-switcher__flags-row <?php echo $has_row_bg ? 'twp-switcher__flags-row--has-bg' : ''; ?>">
+					<?php foreach ( $all_langs as $lang ) : ?>
+						<?php
+						$is_active = $lang === $current_lang;
+						$label     = $this->get_lang_label( $lang );
+						?>
+						<li class="twp-switcher__flag-item <?php echo $is_active ? 'is-active' : ''; ?>">
+							<a href="<?php echo esc_url( '#twp-' . $lang ); ?>" data-twp-lang="<?php echo esc_attr( $lang ); ?>" hreflang="<?php echo esc_attr( $lang ); ?>" lang="<?php echo esc_attr( $lang ); ?>" title="<?php echo esc_attr( $label ); ?>" aria-label="<?php echo esc_attr( $label ); ?>" <?php echo $is_active ? 'aria-current="true"' : ''; ?>>
+								<?php echo $this->get_svg_flag( $lang ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
+							</a>
+						</li>
+					<?php endforeach; ?>
+				</ul>
+			<?php elseif ( 'inline' === $style ) : ?>
 				<ul class="twp-switcher__list">
 					<?php foreach ( $all_langs as $lang ) : ?>
 						<?php $is_active = $lang === $current_lang; ?>

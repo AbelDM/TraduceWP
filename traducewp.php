@@ -3,7 +3,7 @@
  * Plugin Name:       TraduceWP
  * Plugin URI:        https://github.com/AbelDM/TraduceWP
  * Description:       Traducción instantánea Open Source sin recargar página ni API Keys de pago, botón de idiomas 100% personalizable, banderas por país y caché de 3 niveles.
- * Version:           1.5.0
+ * Version:           1.6.0
  * Requires at least: 6.5
  * Requires PHP:      8.2
  * Author:            AbelDM
@@ -24,7 +24,7 @@ defined( 'ABSPATH' ) || exit;
 /**
  * Constantes globales del plugin.
  */
-define( 'TWP_VERSION', '1.5.0' );
+define( 'TWP_VERSION', '1.6.0' );
 define( 'TWP_DB_VERSION', '1.4.0' );
 define( 'TWP_PLUGIN_FILE', __FILE__ );
 define( 'TWP_PLUGIN_DIR', plugin_dir_path( __FILE__ ) );

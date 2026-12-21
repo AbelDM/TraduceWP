@@ -144,23 +144,27 @@ final class Settings {
 				'de' => 'de', // Alemania por defecto; configurable a ch, at.
 			),
 			'button_style'             => array(
-				'color_style'    => 'default', // default | link2 | link3 | dark.
-				'bg_color'       => '#ffffff',
-				'bg_hover_color' => '#f8fafc',
-				'text_color'     => '#111827',
-				'icon_color'     => '#4b5563',
-				'border_color'   => '#d1d5db',
-				'padding_y'      => 8,
-				'padding_x'      => 14,
-				'border_radius'  => 8,
-				'flag_size'      => 20,
-				'font_family'    => 'inherit',
-				'font_size'      => 14,
-				'font_weight'    => '500',
-				'text_transform' => 'none',
-				'custom_label'   => '',
-				'show_flags'     => true,
-				'show_names'     => true,
+				'display_mode'         => 'dropdown', // dropdown | flags_row.
+				'color_style'          => 'default', // default | link2 | link3 | dark.
+				'bg_color'             => '#ffffff',
+				'bg_hover_color'       => '#f8fafc',
+				'text_color'           => '#111827',
+				'icon_color'           => '#4b5563',
+				'border_color'         => '#d1d5db',
+				'padding_y'            => 8,
+				'padding_x'            => 14,
+				'border_radius'        => 8,
+				'flag_size'            => 24,
+				'flags_row_bg_enabled' => false,
+				'flags_row_bg_color'   => '#ffffff',
+				'flags_row_gap'        => 8,
+				'font_family'          => 'inherit',
+				'font_size'            => 14,
+				'font_weight'          => '500',
+				'text_transform'       => 'none',
+				'custom_label'         => '',
+				'show_flags'           => true,
+				'show_names'           => true,
 			),
 			'libretranslate_url'       => '',
 			'browser_detect'           => true,
@@ -183,8 +187,9 @@ final class Settings {
 	public static function sanitize( array $input ): array {
 		$defaults = self::defaults();
 
-		$allowed_detect       = array( 'banner', 'off' );
-		$allowed_color_styles = array( 'default', 'link2', 'link3', 'dark' );
+		$allowed_detect        = array( 'banner', 'off' );
+		$allowed_display_modes = array( 'dropdown', 'flags_row' );
+		$allowed_color_styles  = array( 'default', 'link2', 'link3', 'dark' );
 		$allowed_fonts        = array( 'inherit', 'system-ui', 'Inter', 'Roboto', 'Open Sans', 'Poppins', 'Montserrat', 'Georgia', 'monospace' );
 		$allowed_weights    = array( '300', '400', '500', '600', '700', '800' );
 		$allowed_transforms = array( 'none', 'uppercase', 'capitalize', 'lowercase' );
@@ -220,23 +225,28 @@ final class Settings {
 			: array();
 		$def_btn = $defaults['button_style'];
 
+		$display_mode   = sanitize_key( (string) ( $raw_btn['display_mode'] ?? $def_btn['display_mode'] ) );
 		$color_style    = sanitize_key( (string) ( $raw_btn['color_style'] ?? $def_btn['color_style'] ) );
 		$font_family    = sanitize_text_field( (string) ( $raw_btn['font_family'] ?? $def_btn['font_family'] ) );
 		$font_weight    = sanitize_text_field( (string) ( $raw_btn['font_weight'] ?? $def_btn['font_weight'] ) );
 		$text_transform = sanitize_key( (string) ( $raw_btn['text_transform'] ?? $def_btn['text_transform'] ) );
 
 		$button_style = array(
-			'color_style'    => in_array( $color_style, $allowed_color_styles, true ) ? $color_style : 'default',
-			'bg_color'       => self::sanitize_hex( (string) ( $raw_btn['bg_color'] ?? '' ), $def_btn['bg_color'] ),
-			'bg_hover_color' => self::sanitize_hex( (string) ( $raw_btn['bg_hover_color'] ?? '' ), $def_btn['bg_hover_color'] ),
-			'text_color'     => self::sanitize_hex( (string) ( $raw_btn['text_color'] ?? '' ), $def_btn['text_color'] ),
-			'icon_color'     => self::sanitize_hex( (string) ( $raw_btn['icon_color'] ?? '' ), $def_btn['icon_color'] ),
-			'border_color'   => self::sanitize_hex( (string) ( $raw_btn['border_color'] ?? '' ), $def_btn['border_color'] ),
-			'padding_y'      => max( 2, min( 30, (int) ( $raw_btn['padding_y'] ?? $def_btn['padding_y'] ) ) ),
-			'padding_x'      => max( 4, min( 48, (int) ( $raw_btn['padding_x'] ?? $def_btn['padding_x'] ) ) ),
-			'border_radius'  => max( 0, min( 50, (int) ( $raw_btn['border_radius'] ?? $def_btn['border_radius'] ) ) ),
-			'flag_size'      => max( 12, min( 40, (int) ( $raw_btn['flag_size'] ?? $def_btn['flag_size'] ) ) ),
-			'font_family'    => in_array( $font_family, $allowed_fonts, true ) ? $font_family : 'inherit',
+			'display_mode'         => in_array( $display_mode, $allowed_display_modes, true ) ? $display_mode : 'dropdown',
+			'color_style'          => in_array( $color_style, $allowed_color_styles, true ) ? $color_style : 'default',
+			'bg_color'             => self::sanitize_hex( (string) ( $raw_btn['bg_color'] ?? '' ), $def_btn['bg_color'] ),
+			'bg_hover_color'       => self::sanitize_hex( (string) ( $raw_btn['bg_hover_color'] ?? '' ), $def_btn['bg_hover_color'] ),
+			'text_color'           => self::sanitize_hex( (string) ( $raw_btn['text_color'] ?? '' ), $def_btn['text_color'] ),
+			'icon_color'           => self::sanitize_hex( (string) ( $raw_btn['icon_color'] ?? '' ), $def_btn['icon_color'] ),
+			'border_color'         => self::sanitize_hex( (string) ( $raw_btn['border_color'] ?? '' ), $def_btn['border_color'] ),
+			'padding_y'            => max( 2, min( 30, (int) ( $raw_btn['padding_y'] ?? $def_btn['padding_y'] ) ) ),
+			'padding_x'            => max( 4, min( 48, (int) ( $raw_btn['padding_x'] ?? $def_btn['padding_x'] ) ) ),
+			'border_radius'        => max( 0, min( 50, (int) ( $raw_btn['border_radius'] ?? $def_btn['border_radius'] ) ) ),
+			'flag_size'            => max( 14, min( 56, (int) ( $raw_btn['flag_size'] ?? $def_btn['flag_size'] ) ) ),
+			'flags_row_bg_enabled' => ! empty( $raw_btn['flags_row_bg_enabled'] ),
+			'flags_row_bg_color'   => self::sanitize_hex( (string) ( $raw_btn['flags_row_bg_color'] ?? '' ), $def_btn['flags_row_bg_color'] ),
+			'flags_row_gap'        => max( 2, min( 32, (int) ( $raw_btn['flags_row_gap'] ?? $def_btn['flags_row_gap'] ) ) ),
+			'font_family'          => in_array( $font_family, $allowed_fonts, true ) ? $font_family : 'inherit',
 			'font_size'      => max( 10, min( 28, (int) ( $raw_btn['font_size'] ?? $def_btn['font_size'] ) ) ),
 			'font_weight'    => in_array( $font_weight, $allowed_weights, true ) ? $font_weight : '500',
 			'text_transform' => in_array( $text_transform, $allowed_transforms, true ) ? $text_transform : 'none',

@@ -263,8 +263,12 @@
 					}
 
 					if (tab.name === 'button') {
+						const activeDisplayMode = btn.display_mode || 'dropdown';
+						const isFlagsRow = activeDisplayMode === 'flags_row';
 						const activeColorStyle = btn.color_style || 'default';
 						const isLink2 = activeColorStyle === 'link2';
+						const flagW = Number(btn.flag_size ?? 24);
+						const flagH = Math.round(flagW * 0.7);
 						const applyColorStyle = (styleKey) => {
 							const preset = COLOR_STYLE_PRESETS[styleKey];
 							if (!preset) return;
@@ -302,43 +306,126 @@
 							cursor: 'pointer',
 						};
 
+						const flagsRowPreviewStyle = {
+							display: 'inline-flex',
+							alignItems: 'center',
+							gap: `${Number(btn.flags_row_gap ?? 8)}px`,
+							backgroundColor: btn.flags_row_bg_enabled ? (btn.flags_row_bg_color || '#ffffff') : 'transparent',
+							padding: btn.flags_row_bg_enabled ? '6px 10px' : '0px',
+							borderRadius: btn.flags_row_bg_enabled ? `${btn.border_radius ?? 8}px` : '0px',
+							boxShadow: btn.flags_row_bg_enabled ? '0 2px 8px rgba(15, 23, 42, 0.12)' : 'none',
+						};
+
 						return el(
 							Card,
 							{ className: 'twp-card' },
 							el(
 								CardBody,
 								null,
-								el('h2', { className: 'twp-card-title' }, 'Personalización del Botón de Idiomas'),
+								el('h2', { className: 'twp-card-title' }, 'Personalización del Botón y Banderas'),
+								el(SelectControl, {
+									label: 'Modo de visualización del selector',
+									value: activeDisplayMode,
+									options: [
+										{ label: 'Botón desplegable (Dropdown)', value: 'dropdown' },
+										{ label: 'Solo banderas en fila horizontal', value: 'flags_row' },
+									],
+									onChange: (val) => setBtnField('display_mode', val),
+								}),
 								el(
 									'div',
 									{ className: 'twp-preview-box' },
 									el('span', { className: 'twp-preview-label' }, 'Vista previa en vivo:'),
-									el(
-										'button',
-										{
-											type: 'button',
-											style: previewStyle,
-											onMouseEnter: () => setHovered(true),
-											onMouseLeave: () => setHovered(false),
-										},
-										btn.show_flags !== false &&
-											el('span', {
-												style: {
-													display: 'inline-block',
-													width: `${btn.flag_size ?? 20}px`,
-													height: `${Math.round((btn.flag_size ?? 20) * 0.7)}px`,
-													background: 'linear-gradient(90deg, #D91023 33%, #FFF 33%, #FFF 66%, #D91023 66%)',
-													borderRadius: '2px',
-													boxShadow: '0 0 0 1px rgba(0,0,0,0.12)',
+									isFlagsRow
+										? el(
+												'div',
+												{ style: flagsRowPreviewStyle },
+												[
+													['linear-gradient(90deg, #D91023 33%, #FFF 33%, #FFF 66%, #D91023 66%)', true],
+													['repeating-linear-gradient(180deg, #B22234 0 2px, #FFF 2px 4px)', false],
+													['linear-gradient(90deg, #002395 33%, #FFF 33%, #FFF 66%, #ED2939 66%)', false],
+													['linear-gradient(135deg, #009C3B 0%, #FFDF00 50%, #002776 100%)', false],
+												].map(([bg, isActive], idx) =>
+													el('span', {
+														key: idx,
+														style: {
+															display: 'inline-block',
+															width: `${flagW}px`,
+															height: `${flagH}px`,
+															background: bg,
+															borderRadius: '3px',
+															boxShadow: isActive ? '0 0 0 2px rgba(37,99,235,0.6)' : '0 0 0 1px rgba(0,0,0,0.12)',
+														},
+													})
+												)
+											)
+										: el(
+												'button',
+												{
+													type: 'button',
+													style: previewStyle,
+													onMouseEnter: () => setHovered(true),
+													onMouseLeave: () => setHovered(false),
 												},
-											}),
-										btn.show_names !== false && el('span', null, previewText),
-										el('span', { style: { color: btn.icon_color || '#4b5563' } }, '▾')
-									)
+												btn.show_flags !== false &&
+													el('span', {
+														style: {
+															display: 'inline-block',
+															width: `${flagW}px`,
+															height: `${flagH}px`,
+															background: 'linear-gradient(90deg, #D91023 33%, #FFF 33%, #FFF 66%, #D91023 66%)',
+															borderRadius: '2px',
+															boxShadow: '0 0 0 1px rgba(0,0,0,0.12)',
+														},
+													}),
+												btn.show_names !== false && el('span', null, previewText),
+												el('span', { style: { color: btn.icon_color || '#4b5563' } }, '▾')
+											)
 								),
-								el(
-									'div',
-									{ className: 'twp-grid-two' },
+								isFlagsRow
+									? el(
+											'div',
+											{ className: 'twp-grid-two' },
+											el(
+												'div',
+												null,
+												el('p', { className: 'twp-section-label' }, 'Tamaño y Espaciado de Banderas'),
+												el(RangeControl, { label: 'Tamaño de las banderas (px)', value: flagW, min: 14, max: 56, onChange: (v) => setBtnField('flag_size', v) }),
+												el(RangeControl, { label: 'Separación entre banderas (px)', value: Number(btn.flags_row_gap ?? 8), min: 2, max: 32, onChange: (v) => setBtnField('flags_row_gap', v) })
+											),
+											el(
+												'div',
+												null,
+												el('p', { className: 'twp-section-label' }, 'Fondo de la Fila de Banderas'),
+												el(ToggleControl, {
+													label: 'Colocar color de fondo (desactivado = fondo transparente)',
+													checked: Boolean(btn.flags_row_bg_enabled),
+													onChange: (v) => setBtnField('flags_row_bg_enabled', v),
+												}),
+												btn.flags_row_bg_enabled &&
+													el(
+														'label',
+														{ className: 'twp-color-field', style: { maxWidth: '160px', marginBottom: '12px' } },
+														el('span', null, 'Color de fondo'),
+														el('input', {
+															type: 'color',
+															value: btn.flags_row_bg_color || '#ffffff',
+															onChange: (e) => setBtnField('flags_row_bg_color', e.target.value),
+														})
+													),
+												btn.flags_row_bg_enabled &&
+													el(RangeControl, {
+														label: 'Borde redondeado del fondo (px)',
+														value: Number(btn.border_radius ?? 8),
+														min: 0,
+														max: 32,
+														onChange: (v) => setBtnField('border_radius', v),
+													})
+											)
+										)
+									: el(
+											'div',
+											{ className: 'twp-grid-two' },
 									el(
 										'div',
 										null,
@@ -393,7 +480,7 @@
 										el(RangeControl, { label: 'Relleno vertical (px)', value: Number(btn.padding_y ?? 8), min: 2, max: 24, onChange: (v) => setBtnField('padding_y', v) }),
 										el(RangeControl, { label: 'Relleno horizontal (px)', value: Number(btn.padding_x ?? 14), min: 6, max: 36, onChange: (v) => setBtnField('padding_x', v) }),
 										el(RangeControl, { label: 'Borde redondeado (px)', value: Number(btn.border_radius ?? 8), min: 0, max: 32, onChange: (v) => setBtnField('border_radius', v) }),
-										el(RangeControl, { label: 'Tamaño de bandera (px)', value: Number(btn.flag_size ?? 20), min: 12, max: 36, onChange: (v) => setBtnField('flag_size', v) })
+										el(RangeControl, { label: 'Tamaño de bandera (px)', value: flagW, min: 14, max: 56, onChange: (v) => setBtnField('flag_size', v) })
 									),
 									el(
 										'div',

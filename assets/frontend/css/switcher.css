@@ -128,6 +128,55 @@
 	box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.1);
 }
 
+/* Modo solo banderas en fila horizontal (fondo transparente por defecto) */
+.twp-switcher__flags-row {
+	display: inline-flex;
+	flex-direction: row;
+	align-items: center;
+	flex-wrap: wrap;
+	gap: var(--twp-flags-gap, 8px);
+	margin: 0;
+	padding: 0;
+	list-style: none;
+	background: transparent;
+	border: none;
+}
+
+.twp-switcher__flags-row--has-bg {
+	background: var(--twp-flags-bg, #ffffff);
+	padding: 6px 10px;
+	border-radius: var(--twp-btn-radius, 8px);
+	box-shadow: 0 2px 8px rgba(15, 23, 42, 0.1);
+}
+
+.twp-switcher__flag-item {
+	margin: 0;
+	padding: 0;
+	line-height: 0;
+}
+
+.twp-switcher__flag-item a {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	padding: 2px;
+	border-radius: 4px;
+	background: transparent;
+	text-decoration: none;
+	opacity: 0.78;
+	transition: transform 0.15s ease, opacity 0.15s ease, box-shadow 0.15s ease;
+}
+
+.twp-switcher__flag-item a:hover {
+	opacity: 1;
+	transform: scale(1.12);
+}
+
+.twp-switcher__flag-item.is-active a {
+	opacity: 1;
+	box-shadow: 0 0 0 2px rgba(37, 99, 235, 0.55);
+}
+
 /* Variantes de Color Style del Botón: Default, Link 2, Link 3 y Dark */
 .twp-switcher--color-link2 .twp-switcher__trigger,
 .twp-switcher--color-link2 .twp-switcher__item a {

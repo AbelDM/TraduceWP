@@ -93,6 +93,8 @@ export default function ButtonCustomizer({ settings, onSave }) {
 		});
 	};
 
+	const activeDisplayMode = btn.display_mode || 'dropdown';
+	const isFlagsRow = activeDisplayMode === 'flags_row';
 	const activeColorStyle = btn.color_style || 'default';
 	const isLink2 = activeColorStyle === 'link2';
 
@@ -117,34 +119,132 @@ export default function ButtonCustomizer({ settings, onSave }) {
 		cursor: 'pointer',
 	};
 
+	const flagW = Number(btn.flag_size ?? 24);
+	const flagH = Math.round(flagW * 0.7);
+
+	const flagsRowPreviewStyle = {
+		display: 'inline-flex',
+		alignItems: 'center',
+		gap: `${Number(btn.flags_row_gap ?? 8)}px`,
+		backgroundColor: btn.flags_row_bg_enabled ? (btn.flags_row_bg_color || '#ffffff') : 'transparent',
+		padding: btn.flags_row_bg_enabled ? '6px 10px' : '0px',
+		borderRadius: btn.flags_row_bg_enabled ? `${btn.border_radius ?? 8}px` : '0px',
+		boxShadow: btn.flags_row_bg_enabled ? '0 2px 8px rgba(15, 23, 42, 0.12)' : 'none',
+	};
+
 	return (
 		<Card className="twp-card">
 			<CardHeader>
-				<h2>Personalización del Botón de Idiomas</h2>
+				<h2>Personalización del Botón y Banderas</h2>
 			</CardHeader>
 			<CardBody>
+				<SelectControl
+					label="Modo de visualización del selector"
+					value={activeDisplayMode}
+					options={[
+						{ label: 'Botón desplegable (Dropdown)', value: 'dropdown' },
+						{ label: 'Solo banderas en fila horizontal', value: 'flags_row' },
+					]}
+					onChange={(val) => setField('display_mode', val)}
+				/>
+
 				<div className="twp-preview-box">
 					<span className="twp-preview-label">Vista previa en tiempo real:</span>
-					<button
-						type="button"
-						style={previewStyle}
-						onMouseEnter={() => setHovered(true)}
-						onMouseLeave={() => setHovered(false)}
-					>
-						{btn.show_flags !== false && (
-							<svg width={btn.flag_size ?? 20} height={Math.round((btn.flag_size ?? 20) * 0.7)} viewBox="0 0 20 14" aria-hidden="true">
+					{isFlagsRow ? (
+						<div style={flagsRowPreviewStyle}>
+							<span style={{ display: 'inline-flex', padding: '2px', borderRadius: '4px', boxShadow: '0 0 0 2px rgba(37,99,235,0.55)' }}>
+								<svg width={flagW} height={flagH} viewBox="0 0 20 14" aria-hidden="true">
+									<rect width="20" height="14" rx="2" fill="#FFF" />
+									<rect width="6.7" height="14" fill="#D91023" />
+									<rect x="13.3" width="6.7" height="14" fill="#D91023" />
+								</svg>
+							</span>
+							<svg width={flagW} height={flagH} viewBox="0 0 20 14" aria-hidden="true">
 								<rect width="20" height="14" rx="2" fill="#FFF" />
-								<rect width="6.7" height="14" fill="#D91023" />
-								<rect x="13.3" width="6.7" height="14" fill="#D91023" />
+								<path d="M0 1h20M0 3.2h20M0 5.4h20M0 7.6h20M0 9.8h20M0 12h20" stroke="#B22234" strokeWidth="1.2" />
+								<rect width="9" height="7.5" fill="#3C3B6E" />
 							</svg>
-						)}
-						{btn.show_names !== false && <span>{previewText}</span>}
-						<svg width="12" height="12" viewBox="0 0 12 12" fill="none" style={{ color: btn.icon_color || '#4b5563' }}>
-							<path d="M3 4.5L6 7.5L9 4.5" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
-						</svg>
-					</button>
+							<svg width={flagW} height={flagH} viewBox="0 0 20 14" aria-hidden="true">
+								<rect width="20" height="14" rx="2" fill="#FFF" />
+								<rect width="6.7" height="14" fill="#002395" />
+								<rect x="13.3" width="6.7" height="14" fill="#ED2939" />
+							</svg>
+							<svg width={flagW} height={flagH} viewBox="0 0 20 14" aria-hidden="true">
+								<rect width="20" height="14" rx="2" fill="#009C3B" />
+								<polygon points="10,2 18,7 10,12 2,7" fill="#FFDF00" />
+								<circle cx="10" cy="7" r="2.7" fill="#002776" />
+							</svg>
+						</div>
+					) : (
+						<button
+							type="button"
+							style={previewStyle}
+							onMouseEnter={() => setHovered(true)}
+							onMouseLeave={() => setHovered(false)}
+						>
+							{btn.show_flags !== false && (
+								<svg width={flagW} height={flagH} viewBox="0 0 20 14" aria-hidden="true">
+									<rect width="20" height="14" rx="2" fill="#FFF" />
+									<rect width="6.7" height="14" fill="#D91023" />
+									<rect x="13.3" width="6.7" height="14" fill="#D91023" />
+								</svg>
+							)}
+							{btn.show_names !== false && <span>{previewText}</span>}
+							<svg width="12" height="12" viewBox="0 0 12 12" fill="none" style={{ color: btn.icon_color || '#4b5563' }}>
+								<path d="M3 4.5L6 7.5L9 4.5" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
+							</svg>
+						</button>
+					)}
 				</div>
 
+				{isFlagsRow ? (
+					<div className="twp-grid-two">
+						<div>
+							<p className="twp-section-label">Tamaño y Espaciado de Banderas</p>
+							<RangeControl
+								label="Tamaño de las banderas (px)"
+								value={flagW}
+								onChange={(val) => setField('flag_size', val)}
+								min={14}
+								max={56}
+							/>
+							<RangeControl
+								label="Separación entre banderas (px)"
+								value={Number(btn.flags_row_gap ?? 8)}
+								onChange={(val) => setField('flags_row_gap', val)}
+								min={2}
+								max={32}
+							/>
+						</div>
+						<div>
+							<p className="twp-section-label">Fondo de la Fila de Banderas</p>
+							<ToggleControl
+								label="Colocar color de fondo (desactivado = fondo transparente)"
+								checked={Boolean(btn.flags_row_bg_enabled)}
+								onChange={(val) => setField('flags_row_bg_enabled', val)}
+							/>
+							{btn.flags_row_bg_enabled && (
+								<>
+									<label className="twp-color-field" style={{ maxWidth: '160px', marginBottom: '12px' }}>
+										<span>Color de fondo</span>
+										<input
+											type="color"
+											value={btn.flags_row_bg_color || '#ffffff'}
+											onChange={(e) => setField('flags_row_bg_color', e.target.value)}
+										/>
+									</label>
+									<RangeControl
+										label="Borde redondeado del fondo (px)"
+										value={Number(btn.border_radius ?? 8)}
+										onChange={(val) => setField('border_radius', val)}
+										min={0}
+										max={32}
+									/>
+								</>
+							)}
+						</div>
+					</div>
+				) : (
 				<div className="twp-grid-two">
 					<div>
 						<p className="twp-section-label">Color Style del Botón</p>
@@ -219,10 +319,10 @@ export default function ButtonCustomizer({ settings, onSave }) {
 						/>
 						<RangeControl
 							label="Tamaño de bandera (px)"
-							value={Number(btn.flag_size ?? 20)}
+							value={Number(btn.flag_size ?? 24)}
 							onChange={(val) => setField('flag_size', val)}
-							min={12}
-							max={36}
+							min={14}
+							max={56}
 						/>
 					</div>
 
@@ -271,6 +371,7 @@ export default function ButtonCustomizer({ settings, onSave }) {
 						/>
 					</div>
 				</div>
+				)}
 
 				<Button variant="primary" onClick={() => onSave({ button_style: btn })}>
 					Guardar estilo del botón
